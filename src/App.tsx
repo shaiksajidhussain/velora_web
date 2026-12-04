@@ -27,13 +27,13 @@ export function App() {
       <div className="wrap">
         <a href="#/" className="brand" aria-label="VELORA home"><Eclipse size={28} /><span>VELORA</span></a>
         <nav className="nav-links" aria-label="Site">
-          {link('#/', 'Overview', '')}{link('#/playground', 'Playground', 'playground')}{link('#/studio', 'Theme Studio', 'studio')}{link('#/packs', 'Packs', 'packs')}{link('#/download', 'Download', 'download')}
+          {link('#/', 'Overview', '')}{link('#/playground', 'Playground', 'playground')}{link('#/studio', 'Theme Studio', 'studio')}{link('#/packs', 'Packs', 'packs')}
         </nav>
       </div>
     </header>
     <main id="main">
       <Suspense fallback={<div className="wrap" style={{ padding: '120px 0', color: 'var(--site-faint)' }}>Loading…</div>}>
-        {r === 'playground' ? <Playground /> : r === 'studio' ? <Studio /> : r === 'packs' ? <PacksPage /> : <HomePage key={r} />}
+        {r === 'playground' ? <Playground /> : r === 'studio' ? <Studio /> : r === 'packs' ? <PacksPage /> : <HomePage />}
       </Suspense>
     </main>
     <footer className="site">

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { Phone } from '../phone/Phone'
 import type { PlayerPane, Screen } from '../phone/context'
 import { applyPack, setAppearance, useAppearance } from '../engine/appearance'
@@ -25,13 +25,6 @@ function PhoneBesides({ nav, width = 340 }: { nav: Nav; width?: number }) {
 }
 
 export function HomePage() {
-  useEffect(() => {
-    if (!location.hash.startsWith('#/download')) return
-    // Again once the lazy previews above have taken their height.
-    const go = () => document.getElementById('download')?.scrollIntoView()
-    const t = [setTimeout(go, 50), setTimeout(go, 500), setTimeout(go, 1100)]
-    return () => t.forEach(clearTimeout)
-  }, [])
   const a = useAppearance()
   const [heroNav, goHero] = useNav('home')
   const [playerNav] = useNav('home', true)
@@ -55,6 +48,16 @@ export function HomePage() {
             <a className="btn primary" href="#/playground">Open the Playground</a>
             <button className="btn" onClick={() => goHero('home', true)}>Open Now Playing</button>
             <button className="btn" onClick={() => setAppearance({ platform: a.platform === 'ios' ? 'android' : 'ios' })}>Show on {a.platform === 'ios' ? 'Android' : 'iOS'}</button>
+          </div>
+          <div className="downloads">
+            <a className="dl" href="downloads/VELORA-iOS-1.0.2.ipa" download>
+              <span className="t">Download for iPhone</span>
+              <span className="s">IPA · 1.0.2 · 44 MB · iOS 26+ · install with AltStore, SideStore or Sideloadly</span>
+            </a>
+            <a className="dl" href="downloads/VELORA-Android-1.0.0.apk" download>
+              <span className="t">Download for Android</span>
+              <span className="s">APK · 1.0.0 · 45 MB · 64-bit phones</span>
+            </a>
           </div>
           <p className="note" style={{ marginTop: 18 }}>Playback is simulated: the demo songs are made up and their sound is synthesised in your browser.</p>
         </div>
@@ -143,26 +146,6 @@ export function HomePage() {
             picture={(library) => <Thumb override={{ library }} width={150} screen="library" />} /></div>
         </div>
         <PhoneBesides nav={libNav} />
-      </div>
-    </section>
-
-    <section className="block" id="download">
-      <div className="wrap" style={{ textAlign: 'center' }}>
-        <div className="eyebrow">Download</div>
-        <h2 className="h2">Get VELORA.</h2>
-        <p className="lead" style={{ margin: '0 auto' }}>Test builds for iPhone and Android. They are not in the App Store or Google Play.</p>
-        <div className="downloads">
-          <a className="dl" href="downloads/VELORA-iOS-1.0.2.ipa" download>
-            <span className="t">iPhone · IPA</span>
-            <span className="s">Version 1.0.2 (9) · 44 MB · iOS 26 or later</span>
-            <span className="n">Install with AltStore, SideStore or Sideloadly. With a free Apple ID it has to be re-signed every 7 days.</span>
-          </a>
-          <a className="dl" href="downloads/VELORA-Android-1.0.0.apk" download>
-            <span className="t">Android · APK</span>
-            <span className="s">Version 1.0.0 · 45 MB · 64-bit phones (arm64)</span>
-            <span className="n">Open the file on the phone and allow installs from your browser or file manager.</span>
-          </a>
-        </div>
       </div>
     </section>
 
