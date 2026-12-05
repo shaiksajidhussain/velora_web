@@ -78,12 +78,12 @@ keytool -list -v -keystore ~/velora-release.jks -alias velora | grep 'SHA256:' |
    | `GITHUB_TOKEN` | A fine-grained token for `velora`, `velora-android` and `velora_web` with **Contents: read and write**. Write access is needed only for the dashboard. With a read-only token, everything except the dashboard works. |
    | `ADMIN_PASSWORD_HASH` | The hash from `node scripts/hash-admin-password.mjs`. |
    | `ADMIN_SESSION_SECRET` | The secret the same script prints. |
-   | `OTA_SITE_URL` | The site's real https URL, e.g. `https://velora.vercel.app`. |
+   | `OTA_SITE_URL` | The site's real https URL: `https://veloramusic.vercel.app`. |
 
 3. Deploy. Then open `/api/admin/health` while signed in, or check that `/api/updates/config` answers.
-4. Point both apps at that URL, then rebuild them. Until you do, their updates stay off.
-   - Android: add `velora.updateApi=https://…` to `VELORA-Android/gradle.properties`. The URL isn't secret, so it can be committed. Or pass `-Pvelora.updateApi=…` to Gradle.
-   - iOS: add `VELORA_UPDATE_API = https:/$()/…` to `Velora/Local.xcconfig`. The `$()` stops xcconfig reading `//` as a comment.
+4. Both apps point at `https://veloramusic.vercel.app` (set on 2026-12-05). The URL isn't secret, so it is committed.
+   - Android: `velora.updateApi` in `VELORA-Android/gradle.properties`. For the emulator against the local dev server, pass `-Pvelora.updateApi=http://10.0.2.2:5173`.
+   - iOS: the `VELORA_UPDATE_API` build setting of the app target (`App/BitChord.xcodeproj`), which fills the Info.plist key of the same name. Debug builds also take the launch argument `-velora.updateApi <url>`.
 
 ## Publishing a release
 
@@ -102,7 +102,7 @@ keytool -list -v -keystore ~/velora-release.jks -alias velora | grep 'SHA256:' |
 7. If `OTA_SITE_URL` is set, it confirms the service now offers the build.
 
 Before each release, raise the build number:
-- Android: `versionCode`, and `versionName` if needed, in `app/build.gradle.kts`.
+- Android: `versionCode`, and `versionName` if needed, in `app/build.gradle.kts`. Keep them as the plain literal lines `versionCode = N` and `versionName = "x.y.z"`, which `release.sh` reads. Every build distributed before the OTA system (Drive, INKU, the website) was versionCode 1 and debug-signed. The first release-signed build is versionCode 2. Never reuse or lower a versionCode.
 - iOS: `CURRENT_PROJECT_VERSION`, and `MARKETING_VERSION` if needed.
 
 ## Dashboard (`#/admin`)

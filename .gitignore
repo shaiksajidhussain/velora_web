@@ -6,3 +6,4 @@ shots
 *.tsbuildinfo
 release/out
 .env*
+.vercel
