@@ -4,6 +4,7 @@
 import { useState } from 'react'
 import { toast } from '../App'
 import { useBuilds } from './downloads'
+import { ReleaseCardSkeleton } from './Skeleton'
 import { type Channel, type Platform, type Release, SOURCE_URL, formatDate, formatSize, latest, useReleases } from './updatesApi'
 
 const NAMES: Record<Platform, string> = { android: 'Android', ios: 'iPhone' }
@@ -92,9 +93,10 @@ export default function DownloadCentre() {
         return <section key={p} aria-label={NAMES[p]}>
           <h2 style={{ fontSize: 20, margin: '0 0 10px' }}>{NAMES[p]}</h2>
           {r ? <ReleaseCard r={r} />
+            : data.state === 'loading' ? <ReleaseCardSkeleton />
             : <div className="panel" style={{ padding: 20, display: 'grid', gap: 10 }}>
                 <div style={{ fontWeight: 700 }}>VELORA {fallback[p].version} for {NAMES[p]}</div>
-                <div className="muted" style={{ fontSize: 13.5 }}>{data.state === 'loading' ? 'Looking for releases…' : hasAny ? `No ${channel} build for ${NAMES[p]} yet.` : 'Test build. GitHub releases will appear here once published.'}</div>
+                <div className="muted" style={{ fontSize: 13.5 }}>{hasAny ? `No ${channel} build for ${NAMES[p]} yet.` : 'Test build. GitHub releases will appear here once published.'}</div>
                 <a className="btn primary" style={{ justifySelf: 'start' }} href={fallback[p].url} download>Download {p === 'android' ? 'APK' : 'IPA'}{fallback[p].size ? ` · ${fallback[p].size}` : ''}</a>
               </div>}
           <History list={list.filter((x) => ['stable', 'beta', 'alpha'].slice(0, ['stable', 'beta', 'alpha'].indexOf(channel) + 1).includes(x.channel))} />

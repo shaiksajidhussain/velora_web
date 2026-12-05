@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useState, useSyncExternalStore } from 'react'
 import { Eclipse } from './phone/Icon'
 import { HomePage } from './site/HomePage'
+import { PageSkeleton } from './site/Skeleton'
 
 const Playground = lazy(() => import('./site/Playground'))
 const Studio = lazy(() => import('./site/Studio'))
@@ -34,7 +35,7 @@ export function App() {
       </div>
     </header>
     <main id="main">
-      <Suspense fallback={<div className="wrap" style={{ padding: '120px 0', color: 'var(--site-faint)' }}>Loading…</div>}>
+      <Suspense fallback={<PageSkeleton />}>
         {r === 'playground' ? <Playground /> : r === 'studio' ? <Studio /> : r === 'packs' ? <PacksPage /> : r === 'download' ? <DownloadCentre /> : r === 'admin' ? <Admin /> : <HomePage />}
       </Suspense>
     </main>

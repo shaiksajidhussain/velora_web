@@ -51,8 +51,9 @@ export function loadBuilds(): Promise<Builds> {
   return inflight
 }
 
-export function useBuilds(): Builds {
-  const [b, setB] = useState<Builds>(cache ?? BUNDLED)
+/** The download links; `loaded` is false while the bundled ones stand in for the real answer. */
+export function useBuilds(): Builds & { loaded: boolean } {
+  const [b, setB] = useState<Builds | null>(cache)
   useEffect(() => { let live = true; void loadBuilds().then((x) => { if (live) setB(x) }); return () => { live = false } }, [])
-  return b
+  return { ...(b ?? BUNDLED), loaded: b !== null }
 }

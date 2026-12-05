@@ -11,6 +11,7 @@ import { PackCard } from './AppearancePanel'
 import { Controls, ProgressBar } from '../phone/parts'
 import { useCurrentTrack } from '../engine/player'
 import { useBuilds } from './downloads'
+import { Skel } from './Skeleton'
 
 const QUICK_THEMES: ThemeId[] = ['dark', 'oled', 'amethyst', 'ocean', 'porcelain', 'espresso', 'roseQuartz', 'titanium']
 const QUICK_PLAYERS: PlayerStyle[] = ['cinematic', 'vinyl', 'orbitGlass', 'typographyFirst', 'glass', 'hiFiStudio']
@@ -54,11 +55,11 @@ export function HomePage() {
           <div className="downloads">
             <a className="dl" href={builds.ios.url} download>
               <span className="t">Download for iPhone</span>
-              <span className="s">{['IPA', builds.ios.version, builds.ios.size, 'iOS 26+', 'install with AltStore, SideStore or Sideloadly'].filter(Boolean).join(' · ')}</span>
+              <span className="s">{!builds.loaded ? <Skel w="85%" h={12} style={{ marginTop: 3 }} /> : ['IPA', builds.ios.version, builds.ios.size, 'iOS 26+', 'install with AltStore, SideStore or Sideloadly'].filter(Boolean).join(' · ')}</span>
             </a>
             <a className="dl" href={builds.android.url} download>
               <span className="t">Download for Android</span>
-              <span className="s">{['APK', builds.android.version, builds.android.size, '64-bit phones'].filter(Boolean).join(' · ')}</span>
+              <span className="s">{!builds.loaded ? <Skel w="70%" h={12} style={{ marginTop: 3 }} /> : ['APK', builds.android.version, builds.android.size, '64-bit phones'].filter(Boolean).join(' · ')}</span>
             </a>
           </div>
           <p className="note" style={{ marginTop: 18 }}>Playback is simulated: the demo songs are made up and their sound is synthesised in your browser.</p>

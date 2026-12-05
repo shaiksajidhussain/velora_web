@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { toast } from '../App'
 import { type Channel, type Platform, type Release, API_BASE, formatDate, formatSize } from './updatesApi'
+import { RowsSkeleton, Skel } from './Skeleton'
 
 interface AdminRelease {
   githubId: number; tag: string; name: string | null; draft: boolean; prerelease: boolean; url: string; body: string
@@ -153,7 +154,7 @@ export default function Admin() {
   return <div className="wrap" style={{ paddingTop: 34, paddingBottom: 60 }}>
     <div className="eyebrow">Admin</div>
     <h1 className="h2" style={{ marginBottom: 14 }}>Release dashboard</h1>
-    {!session ? <p className="muted">Loading…</p>
+    {!session ? <RowsSkeleton rows={2} />
       : !session.signedIn ? <SignIn configured={session.configured} onDone={() => setSession({ ...session, signedIn: true })} />
       : <div style={{ display: 'grid', gap: 22 }}>
           <div className="chips">
@@ -166,7 +167,7 @@ export default function Admin() {
               <h2 style={{ fontSize: 18, margin: 0 }}>Releases</h2>
               <p className="note">New builds are uploaded by <code>./release.sh {platform}</code> (or the GitHub Actions workflow), which builds, verifies and leaves a draft here. Browser uploads aren't offered: the hosting's request limit (4.5 MB) is far below an app's size.</p>
               {data ? data.releases[platform].length ? data.releases[platform].map((r) => <ReleaseRow key={r.githubId} platform={platform} r={r} config={data.config} reload={() => void reload()} />)
-                : <p className="muted">No releases yet.</p> : <p className="muted">Loading…</p>}
+                : <p className="muted">No releases yet.</p> : <RowsSkeleton />}
             </section>
             <section style={{ display: 'grid', gap: 18, gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', alignItems: 'start' }}>
               <div style={{ display: 'grid', gap: 10 }}><h3 style={{ margin: 0, fontSize: 16 }}>Update popup preview</h3>{live ? <Preview r={live} /> : <p className="muted">No live release on {platform}.</p>}</div>
@@ -174,7 +175,7 @@ export default function Admin() {
               <Announcements initial={ann} />
               <div className="panel" style={{ padding: 18 }}>
                 <h3 style={{ margin: '0 0 8px', fontSize: 16 }}>Service health</h3>
-                <pre style={{ margin: 0, fontSize: 12, whiteSpace: 'pre-wrap', color: 'var(--site-muted)' }}>{health ? JSON.stringify(health, null, 2) : 'Loading…'}</pre>
+                <pre style={{ margin: 0, fontSize: 12, whiteSpace: 'pre-wrap', color: 'var(--site-muted)' }}>{health ? JSON.stringify(health, null, 2) : <span style={{ display: 'grid', gap: 8 }}><Skel w="60%" h={11} /><Skel w="80%" h={11} /><Skel w="45%" h={11} /></span>}</pre>
               </div>
             </section>
           </div>
