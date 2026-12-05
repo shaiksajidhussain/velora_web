@@ -81,7 +81,9 @@ keytool -list -v -keystore ~/velora-release.jks -alias velora | grep 'SHA256:' |
    | `OTA_SITE_URL` | The site's real https URL, e.g. `https://velora.vercel.app`. |
 
 3. Deploy. Then open `/api/admin/health` while signed in, or check that `/api/updates/config` answers.
-4. Set the same URL in both apps as their update server, `UPDATE_API_BASE` (see the app repos), and rebuild them.
+4. Point both apps at that URL, then rebuild them. Until you do, their updates stay off.
+   - Android: add `velora.updateApi=https://…` to `VELORA-Android/gradle.properties`. The URL isn't secret, so it can be committed. Or pass `-Pvelora.updateApi=…` to Gradle.
+   - iOS: add `VELORA_UPDATE_API = https:/$()/…` to `Velora/Local.xcconfig`. The `$()` stops xcconfig reading `//` as a comment.
 
 ## Publishing a release
 
