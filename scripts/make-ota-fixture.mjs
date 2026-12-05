@@ -1,7 +1,10 @@
 #!/usr/bin/env node
 // Builds a local fixture folder for OTA_FIXTURE_DIR, for testing updates without publishing anything.
 //
-//   node scripts/make-ota-fixture.mjs <dir> <base-url> <platform> <file> <version> <build> [channel] [signerSha256]
+//   node scripts/make-ota-fixture.mjs <dir> <base-url> <platform> <file> <version> <build> [channel] [signerSha256] [package]
+//
+// [package] defaults to com.velora.music; use com.velora.music.dev to test with the dev flavor,
+// which installs beside a real VELORA instead of over it.
 //
 // Run it once per build (it appends to <dir>/<platform>/releases.json). The binary is copied to
 // <dir>/<platform>/<file name>, which the dev server serves at <base-url>/ota-fixtures/<platform>/<name>.
@@ -10,7 +13,7 @@ import { createHash } from 'node:crypto'
 import { copyFileSync, existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { basename, join } from 'node:path'
 
-const [dir, base, platform, file, version, buildText, channel = 'stable', signer = ''] = process.argv.slice(2)
+const [dir, base, platform, file, version, buildText, channel = 'stable', signer = '', pkg = 'com.velora.music'] = process.argv.slice(2)
 if (!dir || !base || !['android', 'ios'].includes(platform) || !file || !version || !buildText) {
   console.error('usage: make-ota-fixture.mjs <dir> <base-url> <android|ios> <file> <version> <build> [channel] [signerSha256]')
   process.exit(1)
@@ -33,8 +36,8 @@ const meta = {
   schema: 1, platform, version, build, channel, date, minOS: platform === 'android' ? '8.0' : '17.0',
   file: { name, size, sha256 }, highlights: [`Test build ${build} of ${version}`], notes,
   ...(platform === 'android'
-    ? { android: { packageName: 'com.velora.music', signerSha256: signer, minSdk: 26 } }
-    : { ios: { bundleIdentifier: 'com.velora.music', entitlements: [], privacy: {} } }),
+    ? { android: { packageName: pkg, signerSha256: signer, minSdk: 26 } }
+    : { ios: { bundleIdentifier: pkg, entitlements: [], privacy: {} } }),
 }
 const id = 1000 + list.length * 10
 writeFileSync(join(pdir, 'assets', String(id + 1)), JSON.stringify(meta, null, 2))
