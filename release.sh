@@ -90,7 +90,7 @@ publish() {
   step "Creating draft release $tag on $repo"
   gh release view "$tag" -R "$repo" >/dev/null 2>&1 && die "$tag already exists on $repo"
   local pre=(); [ "$CHANNEL" != stable ] && pre=(--prerelease)
-  gh release create "$tag" -R "$repo" --draft --target "$branch" --title "$title" --notes-file "$notes" "${pre[@]}" "$bin" "$meta"
+  gh release create "$tag" -R "$repo" --draft --target "$branch" --title "$title" --notes-file "$notes" ${pre[@]+"${pre[@]}"} "$bin" "$meta"
 
   step "Verifying the uploaded assets"
   local check; check=$(mktemp -d)
