@@ -146,7 +146,7 @@ release_android() {
   step "Android: verifying the APK"
   local tools; tools=$(ls -d "${ANDROID_HOME:-$HOME/Library/Android/sdk}"/build-tools/* | sort -V | tail -1)
   "$tools/apksigner" verify "$apk" || die "the APK's signature doesn't verify"
-  local signer; signer=$("$tools/apksigner" verify --print-certs "$apk" | sed -nE 's/^Signer #1 certificate SHA-256 digest: ([0-9a-f]+)$/\1/p' | head -1)
+  local signer; signer=$("$tools/apksigner" verify --print-certs "$apk" | sed -nE 's/^(Signer #1|V[0-9.]+ Signer:?) certificate SHA-256 digest: ([0-9a-f]+)$/\2/p' | head -1)
   [ "$signer" = "$expected" ] || die "the APK is signed with $signer, not the release key $expected"
   local badging; badging=$("$tools/aapt2" dump badging "$apk")
   grep -q "package: name='com.velora.music' versionCode='$build' versionName='$version'" <<<"$badging" || die "the APK's package, versionCode or versionName isn't com.velora.music $version ($build)"
