@@ -2,13 +2,15 @@
 // VeloraAppearance.importJson (Android). Same keys, same kinds, same version, same messages.
 import { type CustomTheme, ARCHIVE_KIND, CORNER_RANGE, SCHEMA_VERSION, STOP_RANGE, THEME_TEMPLATES, PACKS } from './definitions'
 import { parseHex } from './color'
-import type { Appearance } from './appearance'
+import { type Appearance, type LockScreenStyle, LOCK_SCREEN_STYLES } from './appearance'
 
 /** CustomPack, as both apps store it. */
 export type CustomPack = {
   id: string; name: string; theme: string; customTheme?: string; background: string; home: string; library: string
   player: string; progress: { style: string; thickness: number; showsThumb: boolean; timeLabels: string; accentHex?: string }
   controls: string; density: string; miniPlayer: string; artwork: string; glass: string
+  /** Lock Screen Studio (absent in packs made before it: those leave the lock screen alone). */
+  lockScreen?: { style: string; animated: boolean }
 }
 
 export type Archive = { kind: string; version: number; themes: CustomTheme[]; packs: CustomPack[] }
@@ -48,6 +50,7 @@ export function packFromAppearance(a: Appearance, name: string): CustomPack {
     progress: { style: a.progress.style, thickness: a.progress.thickness, showsThumb: a.progress.showsThumb, timeLabels: a.progress.timeLabels,
       ...(a.progress.accentHex ? { accentHex: a.progress.accentHex } : {}) },
     controls: a.controls, density: a.density, miniPlayer: a.mini, artwork: a.artwork, glass: a.glass,
+    lockScreen: { style: a.lockScreen, animated: true },
   }
   if (a.theme === 'studio' && a.studio) p.customTheme = a.studio.id
   return p
@@ -102,6 +105,7 @@ export function appearanceFromPack(p: CustomPack, themes: CustomTheme[], base: A
     progress: { ...base.progress, ...(p.progress as Appearance['progress']) }, controls: p.controls as Appearance['controls'],
     density: p.density as Appearance['density'], mini: p.miniPlayer as Appearance['mini'], artwork: p.artwork as Appearance['artwork'],
     glass: p.glass as Appearance['glass'], pack: null,
+    ...(p.lockScreen && LOCK_SCREEN_STYLES.some((s) => s.id === p.lockScreen!.style) ? { lockScreen: p.lockScreen.style as LockScreenStyle } : {}),
   }
 }
 

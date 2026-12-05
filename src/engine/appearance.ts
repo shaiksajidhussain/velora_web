@@ -32,15 +32,30 @@ export type Appearance = {
   artwork: ArtworkPresentation
   mini: MiniPlayerStyle
   glass: GlassIntensity
+  /** Lock Screen Studio's look for the system's Now Playing artwork (see LockScreenDemo). */
+  lockScreen: LockScreenStyle
   /** The pack last applied; cleared as "customised" once a part differs. */
   pack: PackId | null
 }
+
+/** Lock Screen Studio's seven looks; the same stored names as iOS and Android. */
+export const LOCK_SCREEN_STYLES = [
+  { id: 'originalArtwork', title: 'Original Artwork', summary: 'The cover exactly as the release has it.' },
+  { id: 'fullScreen', title: 'Full Screen', summary: 'The cover edge to edge, fading at the foot into a blur of itself, for the full-screen lock screen.' },
+  { id: 'cinematic', title: 'Cinematic', summary: 'A widescreen band of the cover between black bars, with a soft vignette.' },
+  { id: 'pureOLED', title: 'Pure OLED', summary: 'The cover floating on true black: the darkest look, kind to OLED screens.' },
+  { id: 'vinyl', title: 'Vinyl', summary: 'The cover as the label of a black record.' },
+  { id: 'gradient', title: 'Gradient', summary: 'The cover on a gradient made from its own two strongest colours.' },
+  { id: 'artworkAdaptive', title: 'Artwork Adaptive', summary: 'The cover on a blurred wash of itself, so the edges match.' },
+  { id: 'minimal', title: 'Minimal', summary: 'A small cover on a quiet, muted field of its colour.' },
+] as const
+export type LockScreenStyle = (typeof LOCK_SCREEN_STYLES)[number]['id']
 
 export const DEFAULT_APPEARANCE: Appearance = {
   platform: 'ios', scheme: 'dark', theme: 'system', customAccent: DEFAULT_ACCENT, studio: null,
   background: 'themeCanvas', bgIntensity: 0.7, bgBrightness: 1,
   home: 'signature', player: 'cinematic', library: 'standard', progress: DEFAULT_PROGRESS,
-  controls: 'classic', density: 'automatic', artwork: 'automatic', mini: 'liquidGlass', glass: 'standard', pack: null,
+  controls: 'classic', density: 'automatic', artwork: 'automatic', mini: 'liquidGlass', glass: 'standard', lockScreen: 'originalArtwork', pack: null,
 }
 
 // MARK: Resolution
@@ -267,6 +282,7 @@ export function sanitiseAppearance(raw: Record<string, unknown>): Appearance {
     artwork: oneOf(raw.artwork, ARTWORK_SHAPES, d.artwork),
     mini: oneOf(raw.mini, MINI_STYLES, d.mini),
     glass: oneOf(raw.glass, GLASS_LEVELS, d.glass),
+    lockScreen: LOCK_SCREEN_STYLES.some((s) => s.id === raw.lockScreen) ? (raw.lockScreen as LockScreenStyle) : d.lockScreen,
     pack: PACKS.some((p) => p.id === raw.pack) ? (raw.pack as PackId) : null,
   }
 }

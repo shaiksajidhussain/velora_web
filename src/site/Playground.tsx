@@ -9,6 +9,7 @@ import { HOME_STYLES, PACKS, PLAYER_STYLES, THEMES, type Option } from '../engin
 import { appearanceFromPack, decodeArchive, download, encodeArchive, ImportError, packFromAppearance } from '../engine/archive'
 import { addThemes } from './themesStore'
 import { toast } from '../App'
+import { LockScreenDemo } from './LockScreenDemo'
 
 const SCREENS: [string, Screen, boolean, PlayerPane][] = [
   ['Home', 'home', false, 'player'], ['Explore', 'explore', false, 'player'], ['Search', 'search', false, 'player'], ['Library', 'library', false, 'player'],
@@ -126,6 +127,8 @@ export default function Playground() {
       {!compare && <AppearancePanel onTab={onTab} />}
     </div>
     {compare && <div style={{ marginTop: 26 }}><AppearancePanel onTab={onTab} /></div>}
+
+    <LockScreenDemo />
 
     {full && <div className="fullscreen" role="dialog" aria-modal aria-label="Full-screen preview">
       <div style={{ display: 'grid', gap: 14, justifyItems: 'center' }}>

@@ -3,7 +3,7 @@
 import { existsSync, readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import * as D from './definitions'
-import { decodeArchive, encodeArchive, ImportError, packFromAppearance, sanitiseTheme, themeFromTemplate } from './archive'
+import { appearanceFromPack, decodeArchive, encodeArchive, ImportError, packFromAppearance, sanitiseTheme, themeFromTemplate } from './archive'
 import { DEFAULT_APPEARANCE, resolveTheme, sanitiseAppearance, studioFill } from './appearance'
 
 const IOS = '../Velora/App/BitChord'
@@ -111,8 +111,10 @@ describe('appearance files', () => {
     expect(out.themes[0].id).toMatch(/^[0-9A-F-]{36}$/)
     // CustomPack's stored properties (PersonalisationModels.swift).
     expect(Object.keys(out.packs[0])).toEqual(['artwork', 'background', 'controls', 'customTheme', 'density', 'glass', 'home', 'id', 'library',
-      'miniPlayer', 'name', 'player', 'progress', 'theme'])
+      'lockScreen', 'miniPlayer', 'name', 'player', 'progress', 'theme'])
     expect(out.packs[0].customTheme).toBe(t.id)
+    // Lock Screen Studio's options, as LockScreenOptions encodes them on both platforms.
+    expect(out.packs[0].lockScreen).toEqual({ animated: true, style: 'originalArtwork' })
     // And it reads back.
     expect(decodeArchive(encodeArchive([t], [pack])).packs[0].name).toBe('Mine')
   })
@@ -151,5 +153,18 @@ describe('engine', () => {
     expect(D.artworkIncompatibility('circular', 'vinyl')).toMatch(/built around/)
     expect(D.artworkIncompatibility('fullBleed', 'hiFiStudio')).toMatch(/full bleed/)
     expect(D.artworkIncompatibility('rounded', 'classic')).toBeNull()
+  })
+})
+
+describe('lock screen', () => {
+  it('a pack carries the look, and an old pack or an unknown look leaves it alone', () => {
+    const pack = packFromAppearance({ ...DEFAULT_APPEARANCE, lockScreen: 'vinyl' }, 'Night')
+    expect(pack.lockScreen).toEqual({ style: 'vinyl', animated: true })
+    expect(appearanceFromPack(pack, [], DEFAULT_APPEARANCE).lockScreen).toBe('vinyl')
+    const { lockScreen: _, ...old } = pack
+    expect(appearanceFromPack(old, [], DEFAULT_APPEARANCE).lockScreen).toBeUndefined()
+    expect(appearanceFromPack({ ...pack, lockScreen: { style: 'hologram', animated: true } }, [], DEFAULT_APPEARANCE).lockScreen).toBeUndefined()
+    expect(sanitiseAppearance({ lockScreen: 'pureOLED' }).lockScreen).toBe('pureOLED')
+    expect(sanitiseAppearance({ lockScreen: 'hologram' }).lockScreen).toBe('originalArtwork')
   })
 })
