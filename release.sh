@@ -173,7 +173,7 @@ release_ios() {
   local version build
   version=$(sed -nE 's/.*MARKETING_VERSION = ([0-9.]+);.*/\1/p' "$pbx" | sort -u)
   build=$(sed -nE 's/.*CURRENT_PROJECT_VERSION = ([0-9]+);.*/\1/p' "$pbx" | sort -u)
-  [ "$(wc -l <<<"$version")" = 1 ] && [ "$(wc -l <<<"$build")" = 1 ] || die "the app and its extensions must share one MARKETING_VERSION and CURRENT_PROJECT_VERSION"
+  [ "$(wc -l <<<"$version")" -eq 1 ] && [ "$(wc -l <<<"$build")" -eq 1 ] || die "the app and its extensions must share one MARKETING_VERSION and CURRENT_PROJECT_VERSION"
   local tag; tag=$(tag_for "$version" "$build" "$CHANNEL")
   echo "VELORA iOS $version ($build), $CHANNEL, tag $tag"
   check_git "$IOS_DIR" "$IOS_BRANCH"
