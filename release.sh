@@ -74,6 +74,9 @@ check_git() {
   local dir=$1 branch=$2
   [ -z "$(git -C "$dir" status --porcelain)" ] || die "$dir has uncommitted changes: commit them first so the release matches a commit"
   [ "$(git -C "$dir" branch --show-current)" = "$branch" ] || die "$dir is not on $branch"
+  # The tag is made on GitHub at this exact commit, so GitHub must have it.
+  git -C "$dir" fetch -q origin
+  [ -n "$(git -C "$dir" branch -r --contains HEAD)" ] || die "$dir's HEAD isn't pushed: push it first so the release tag matches the build"
 }
 
 release_notes() {
@@ -86,11 +89,12 @@ release_notes() {
 
 # Creates the draft, uploads, verifies the round trip, then publishes on approval.
 publish() {
-  local repo=$1 tag=$2 title=$3 notes=$4 bin=$5 meta=$6 sha=$7 platform=$8 branch=$9
+  local repo=$1 tag=$2 title=$3 notes=$4 bin=$5 meta=$6 sha=$7 platform=$8 branch=$9  # branch: the app checkout
   step "Creating draft release $tag on $repo"
   gh release view "$tag" -R "$repo" >/dev/null 2>&1 && die "$tag already exists on $repo"
   local pre=(); [ "$CHANNEL" != stable ] && pre=(--prerelease)
-  gh release create "$tag" -R "$repo" --draft --target "$branch" --title "$title" --notes-file "$notes" ${pre[@]+"${pre[@]}"} "$bin" "$meta"
+  # Tagged at the commit that was built (the local branch may push to another name, e.g. velora/android -> main).
+  gh release create "$tag" -R "$repo" --draft --target "$(git -C "$branch" rev-parse HEAD)" --title "$title" --notes-file "$notes" ${pre[@]+"${pre[@]}"} "$bin" "$meta"
 
   step "Verifying the uploaded assets"
   local check; check=$(mktemp -d)
@@ -160,7 +164,7 @@ release_android() {
     --file "$name" --size "$size" --sha256 "$sha" --notes "$OUT/notes-android.md" --signer "$signer" --min-sdk "$minsdk"
   local meta=$OUT/velora-release.json; cp "$OUT/velora-release.android.json" "$meta"
   echo "$name  $size bytes  sha256 $sha"
-  publish "$ANDROID_REPO" "$tag" "VELORA Android $version ($build)" "$OUT/notes-android.md" "$OUT/$name" "$meta" "$sha" android "$ANDROID_BRANCH"
+  publish "$ANDROID_REPO" "$tag" "VELORA Android $version ($build)" "$OUT/notes-android.md" "$OUT/$name" "$meta" "$sha" android "$ANDROID_DIR"
 }
 
 release_ios() {
@@ -204,7 +208,7 @@ release_ios() {
     --file "$name" --size "$size" --sha256 "$sha" --notes "$OUT/notes-ios.md" --min-os "$minos" --entitlements "$ents" --info "$OUT/info.json"
   local meta=$OUT/velora-release.json; cp "$OUT/velora-release.ios.json" "$meta"
   echo "$name  $size bytes  sha256 $sha"
-  publish "$IOS_REPO" "$tag" "VELORA iOS $version ($build)" "$OUT/notes-ios.md" "$OUT/$name" "$meta" "$sha" ios "$IOS_BRANCH"
+  publish "$IOS_REPO" "$tag" "VELORA iOS $version ($build)" "$OUT/notes-ios.md" "$OUT/$name" "$meta" "$sha" ios "$IOS_DIR"
 }
 
 case $TARGET in
