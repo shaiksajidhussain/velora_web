@@ -4,3 +4,5 @@ shots
 *.log
 .DS_Store
 *.tsbuildinfo
+release/out
+.env*

@@ -1,9 +1,12 @@
 import { useEffect, useState } from 'react'
+import { formatSize, latest, loadReleases } from './updatesApi'
 
 /**
- * The download buttons' links. Set from the INKU admin page (VELORA tab), served by the INKU API at
- * /v1/public/downloads?app=velora. Until something is set there, or if the API can't be reached,
- * the builds bundled with this site are offered.
+ * The download buttons' links, in order of preference:
+ *   1. the latest stable release on GitHub Releases, from this site's update service;
+ *   2. while that has nothing (before the first GitHub release is published), the links set in the
+ *      INKU admin page (the temporary Google Drive fallback), from /v1/public/downloads?app=velora;
+ *   3. the builds bundled with this site.
  */
 const API_URL = (import.meta.env.VITE_DOWNLOADS_API as string | undefined) ?? 'https://inkube.vercel.app'
 
@@ -28,13 +31,23 @@ function merge(d: Remote): Builds {
   return { ios: pick('ios'), android: pick('android') }
 }
 
-export function loadBuilds(): Promise<Builds> {
-  if (cache) return Promise.resolve(cache)
-  inflight ??= fetch(`${API_URL}/v1/public/downloads?app=velora`, { headers: { accept: 'application/json' } })
+function legacy(): Promise<Builds> {
+  return fetch(`${API_URL}/v1/public/downloads?app=velora`, { headers: { accept: 'application/json' } })
     .then((r) => (r.ok ? r.json() : {}))
     .catch(() => ({}))
     // Only an answer that names VELORA: an API without ?app support would hand back INKU's links.
-    .then((d: Remote) => (cache = merge(d?.app === 'velora' ? d : {})))
+    .then((d: Remote) => merge(d?.app === 'velora' ? d : {}))
+}
+
+export function loadBuilds(): Promise<Builds> {
+  if (cache) return Promise.resolve(cache)
+  inflight ??= Promise.all([loadReleases(), legacy()]).then(([gh, old]) => {
+    const pick = (k: keyof Builds): Build => {
+      const r = gh.state === 'ready' ? latest(gh.releases[k], 'stable') : undefined
+      return r ? { url: r.downloadUrl, version: r.version, size: formatSize(r.size) } : old[k]
+    }
+    return (cache = { ios: pick('ios'), android: pick('android') })
+  })
   return inflight
 }
 

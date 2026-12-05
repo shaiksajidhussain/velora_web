@@ -1,0 +1,10 @@
+{
+  "checkIntervalHours": 12,
+  "minimumBuild": {
+    "android": 0,
+    "ios": 0
+  },
+  "withdrawn": [],
+  "paused": false,
+  "channels": {}
+}
