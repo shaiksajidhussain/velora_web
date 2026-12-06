@@ -25,8 +25,20 @@ async function load(): Promise<PublicCounts> {
 }
 
 let inflight: Promise<PublicCounts> | null = null
+let extra = 0                                   // download clicks made on this page since it loaded
+const listeners = new Set<() => void>()
+/** A download button was clicked: add it to the number on screen without waiting for a reload. */
+export function addDownload() { extra += 1; listeners.forEach((l) => l()) }
+
 export function usePublicCounts(): PublicCounts | null {
   const [c, setC] = useState<PublicCounts | null>(null)
-  useEffect(() => { let live = true; void (inflight ??= load()).then((x) => { if (live) setC(x) }); return () => { live = false } }, [])
-  return c
+  const [, bump] = useState(0)
+  useEffect(() => {
+    let live = true
+    void (inflight ??= load()).then((x) => { if (live) setC(x) })
+    const l = () => bump((n) => n + 1)
+    listeners.add(l)
+    return () => { live = false; listeners.delete(l) }
+  }, [])
+  return c && { ...c, downloads: c.downloads === null ? null : c.downloads + extra }
 }
