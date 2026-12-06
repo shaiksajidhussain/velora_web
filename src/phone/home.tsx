@@ -1,4 +1,4 @@
-// The twenty Home layouts (HomeLayouts.swift, HomeLayoutsObjects.swift). Each draws the same feed in
+// The Home layouts (the twenty here, and the fourteen newer ones in homeMore.tsx) (HomeLayouts.swift, HomeLayoutsObjects.swift). Each draws the same feed in
 // its own structure: artwork sizes, hierarchy, type, section arrangement and density.
 import { type CSSProperties, type ReactNode } from 'react'
 import { usePhone } from './context'
@@ -8,15 +8,16 @@ import { itemArt } from '../demo/artwork'
 import { HOME_FEED, trackById, type Item, type Section } from '../demo/content'
 import { playTrack } from '../engine/player'
 import type { HomeStyle } from '../engine/definitions'
+import { MORE_LAYOUTS } from './homeMore'
 
-const S = Object.fromEntries(HOME_FEED.map((s) => [s.id, s])) as Record<string, Section>
+export const S = Object.fromEntries(HOME_FEED.map((s) => [s.id, s])) as Record<string, Section>
 
-function useTap() {
+export function useTap() {
   const { still } = usePhone()
   return (it: Item) => (still ? undefined : () => playTrack(it.track))
 }
 
-const T: Record<string, CSSProperties> = {
+export const T: Record<string, CSSProperties> = {
   title: { fontSize: 14, fontWeight: 600, color: 'var(--text)', marginTop: 7 },
   sub: { fontSize: 12, color: 'var(--text2)', marginTop: 2 },
 }
@@ -28,7 +29,7 @@ function Caption({ it, center }: { it: Item; center?: boolean }) {
   </div>
 }
 
-function Card({ it, w, radius = 12, ratio = 1, round, center, art }: { it: Item; w: number; radius?: number; ratio?: number; round?: boolean; center?: boolean; art?: CSSProperties }) {
+export function Card({ it, w, radius = 12, ratio = 1, round, center, art }: { it: Item; w: number; radius?: number; ratio?: number; round?: boolean; center?: boolean; art?: CSSProperties }) {
   const tap = useTap()
   return <button className="pbtn card" onClick={tap(it)} style={{ width: w, flex: 'none', display: 'block', textAlign: 'left', scrollSnapAlign: 'start' }}>
     <Art src={itemArt(it)} radius={radius} ratio={ratio} round={round} style={art} />
@@ -36,7 +37,7 @@ function Card({ it, w, radius = 12, ratio = 1, round, center, art }: { it: Item;
   </button>
 }
 
-function Head({ s, eyebrow = true, more, serif, style }: { s: Section; eyebrow?: boolean; more?: string; serif?: boolean; style?: CSSProperties }) {
+export function Head({ s, eyebrow = true, more, serif, style }: { s: Section; eyebrow?: boolean; more?: string; serif?: boolean; style?: CSSProperties }) {
   return <div style={{ padding: '22px 18px 10px', display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', ...style }}>
     <div>
       {eyebrow && s.eyebrow && <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: 1.3, textTransform: 'uppercase', color: 'var(--accent)', marginBottom: 3 }}>{s.eyebrow}</div>}
@@ -46,7 +47,7 @@ function Head({ s, eyebrow = true, more, serif, style }: { s: Section; eyebrow?:
   </div>
 }
 
-const Listen = ({ serif }: { serif?: boolean }) => <ScreenTitle title="Listen Now" sub="Feel every sound." serif={serif} />
+export const Listen = ({ serif }: { serif?: boolean }) => <ScreenTitle title="Listen Now" sub="Feel every sound." serif={serif} />
 
 // MARK: The ten designed layouts
 
@@ -565,5 +566,6 @@ export const HOME_LAYOUTS: Record<HomeStyle, () => ReactNode> = {
   coverStories: CoverStories, compactDaily: CompactDaily, modularBento: ModularBento, artistFirst: ArtistFirst, coverflow: Coverflow,
   galleryWall: GalleryWall, recordCrate: RecordCrate, cardDeck: CardDeck, polaroidWall: PolaroidWall, radioDial: RadioDial,
   timeline: Timeline, mixtape: Mixtape, filmStrip: FilmStrip, bookshelf: Bookshelf, ticketStubs: TicketStubs,
+  ...MORE_LAYOUTS,
 }
 

@@ -91,7 +91,7 @@ export function HomePage() {
         <div>
           <div className="eyebrow">Home</div>
           <h2 className="h2">{COUNTS.home} ways to open the app.</h2>
-          <p className="lead">The same feed (top picks, stations, mixes, albums and artists) arranged twenty ways, from a dated front page to a crate of records.</p>
+          <p className="lead">The same feed (top picks, stations, mixes, albums and artists) arranged thirty-four ways, from a dated front page to a crate of records.</p>
           <div style={{ marginTop: 26 }}><Gallery label="Home layouts" options={HOME_STYLES} value={a.home} onPick={(home) => { setAppearance({ home }); goHome('home') }}
             picture={(home) => <Thumb override={{ home }} width={150} />} /></div>
         </div>

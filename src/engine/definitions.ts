@@ -53,31 +53,48 @@ export const DEFAULT_ACCENT = '#FFB547'
 // MARK: Home layouts (20)
 
 export type HomeStyle =
-  | 'signature' | 'nativeElegance' | 'cinematic' | 'mosaicFlow' | 'editorialStudio' | 'coverStories' | 'compactDaily'
-  | 'modularBento' | 'artistFirst' | 'coverflow' | 'galleryWall' | 'recordCrate' | 'cardDeck' | 'polaroidWall'
-  | 'radioDial' | 'timeline' | 'mixtape' | 'filmStrip' | 'bookshelf' | 'ticketStubs'
+  | 'coverflow' | 'radioDial' | 'polaroidWall' | 'nativeElegance' | 'cinematic' | 'compactDaily'
+  | 'ticketStubs' | 'topPicks' | 'quickPicks' | 'shortcutGrid' | 'moodGradient' | 'storyRings'
+  | 'neonNight' | 'dailyMixTiles' | 'magazineCover' | 'vinylWall' | 'minimalMono' | 'mosaicFlow'
+  | 'editorialStudio' | 'coverStories' | 'modularBento' | 'artistFirst' | 'galleryWall' | 'recordCrate'
+  | 'cardDeck' | 'timeline' | 'mixtape' | 'filmStrip' | 'bookshelf' | 'spotlight'
+  | 'chapters' | 'typeset' | 'glassGallery' | 'signature'
 
 export const HOME_STYLES: Option<HomeStyle>[] = opts([
-  ['signature', 'VELORA Signature', "VELORA's own: arched artwork and a warm glow, in your theme's colours."],
+  ['coverflow', 'Coverflow', 'A swipeable cover stage with depth while you swipe, then compact shelves.'],
+  ['radioDial', 'Radio Dial', 'A tuning scale with the cover under the needle large, then numbered presets.'],
+  ['polaroidWall', 'Polaroid Wall', 'Instant photos pinned at a slight tilt, captioned by hand in the white strip.'],
   ['nativeElegance', 'Native Elegance', 'System-native: calm cards and clear hierarchy.'],
   ['cinematic', 'Cinematic', 'A full-bleed hero and wide landscape cards, like opening titles.'],
+  ['compactDaily', 'Compact Daily', 'The most on one screen: shortcuts and list rows, no hero.'],
+  ['ticketStubs', 'Ticket Stubs', 'Each release on a ticket: the cover, Admit One and a numbered stub to tear.'],
+  ['topPicks', 'Top Picks', "Tall picture cards for your top picks, then rows of square covers with the title under each."],
+  ['quickPicks', 'Quick Picks', "Songs four to a column you swipe through, collections in a two-row grid, a label over every heading."],
+  ['shortcutGrid', 'Shortcut Grid', "Filter chips over eight shortcut tiles two to a row, then big square cards on every shelf."],
+  ['moodGradient', 'Mood Gradient', "Every shelf on a band of colour from its first cover, with large rounded cards and bold titles."],
+  ['storyRings', 'Story Rings', "Round covers in glowing rings along the top, then tall picture cards you swipe through."],
+  ['neonNight', 'Neon Night', "Near-black, covers outlined in neon glow, monospace labels and a softly pulsing dot."],
+  ['dailyMixTiles', 'Daily Mix Tiles', "Big colour-blocked tiles, each with a large number and its cover inset at a tilt, two to a row."],
+  ['magazineCover', 'Magazine Cover', "The opening as a magazine cover with a masthead and cover lines; every shelf an article spread."],
+  ['vinylWall', 'Vinyl Wall', "Record sleeves hung on a wall, the lead one large, each with its disc peeking out above."],
+  ['minimalMono', 'Minimal Mono', "Black and white only: grey covers, hairlines and large, light lowercase type."],
   ['mosaicFlow', 'Mosaic Flow', 'Artwork first: an asymmetric mosaic from edge to edge.'],
   ['editorialStudio', 'Editorial Studio', 'A dated front page: one lead story, then numbered lists under hairlines.'],
   ['coverStories', 'Cover Stories', 'One release per card, the cover filling the screen; swipe through each shelf.'],
-  ['compactDaily', 'Compact Daily', 'The most on one screen: shortcuts and list rows, no hero.'],
   ['modularBento', 'Modular Bento', 'Tiles of different sizes, arranged like a bento box.'],
   ['artistFirst', 'Artist First', 'People before playlists: round portraits and artist-led cards.'],
-  ['coverflow', 'Coverflow', 'A swipeable cover stage with depth while you swipe, then compact shelves.'],
   ['galleryWall', 'Gallery Wall', 'Covers hung like framed art: matted frames of mixed sizes, each with a placard.'],
   ['recordCrate', 'Record Crate', 'Record sleeves with the disc half out, flipped through sideways like a crate.'],
   ['cardDeck', 'Card Deck', 'Each shelf a deck of cards: the top card large, the rest stacked behind as you swipe.'],
-  ['polaroidWall', 'Polaroid Wall', 'Instant photos pinned at a slight tilt, captioned by hand in the white strip.'],
-  ['radioDial', 'Radio Dial', 'A tuning scale with the cover under the needle large, then numbered presets.'],
   ['timeline', 'Timeline', 'Your listening along a line: each shelf a stop on a thin rail, read top to bottom.'],
   ['mixtape', 'Mixtape', 'Every release a cassette: the cover on the label, reels in the window, Side A and B.'],
   ['filmStrip', 'Film Strip', 'Covers as frames on a strip of film, sprocket holes and frame numbers along the edge.'],
   ['bookshelf', 'Bookshelf', 'Spines standing on a shelf, one cover facing out; pull any title from the row.'],
-  ['ticketStubs', 'Ticket Stubs', 'Each release on a ticket: the cover, Admit One and a numbered stub to tear.'],
+  ['spotlight', 'Spotlight', "One shelf at a time on a stage: switch shelves from the tabs, swipe the covers under the light."],
+  ['chapters', 'Chapters', "Home as a book: every shelf a numbered chapter, and the page settles on each as you scroll."],
+  ['typeset', 'Typeset', "Words first: titles set large like a type specimen, the cover a small plate beside them."],
+  ['glassGallery', 'Glass Gallery', "Each shelf on a slab of glass over its own blurred covers, in two rows you slide through."],
+  ['signature', 'VELORA Signature', "VELORA's own: arched artwork and a warm glow, in your theme's colours."],
 ])
 
 // MARK: Now Playing layouts (13)
@@ -129,7 +146,7 @@ export const LIBRARY_STYLES: Option<LibraryAppearance>[] = opts([
 
 export type AppBackground =
   | 'themeCanvas' | 'pureBlack' | 'silk' | 'liquidMetal' | 'liquid'
-  | 'softBlush' | 'softLavender' | 'softMint' | 'softSky' | 'artworkAdaptive'
+  | 'softBlush' | 'softLavender' | 'softMint' | 'softSky' | 'artworkAdaptive' | 'artworkSilk' | 'artworkLiquid'
 export const BACKGROUNDS: Option<AppBackground>[] = opts([
   ['themeCanvas', 'Theme Default', "Your theme's own canvas."],
   ['pureBlack', 'Pure OLED Black', 'True black everywhere. Lightest on OLED and battery.'],
@@ -141,6 +158,8 @@ export const BACKGROUNDS: Option<AppBackground>[] = opts([
   ['softMint', 'Soft Mint', 'A soft gradient of mint and pale aqua.'],
   ['softSky', 'Soft Sky', 'A soft gradient of pale blue and dawn pink.'],
   ['artworkAdaptive', 'Artwork Adaptive', "A still wash of the playing cover's colours, changing with the song."],
+  ['artworkSilk', 'Artwork Silk', "Satin folds in the playing cover's colours, changing with the song."],
+  ['artworkLiquid', 'Artwork Liquid', "Glossy pools of the playing cover's colours, changing with the song."],
 ])
 export const SOFT_COLORS: Record<'softBlush' | 'softLavender' | 'softMint' | 'softSky', number[]> = {
   softBlush: [0xffd6c9, 0xfbc4d4, 0xffe9d6],

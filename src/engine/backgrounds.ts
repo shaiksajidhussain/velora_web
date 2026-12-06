@@ -71,7 +71,7 @@ export function backgroundLayer(bg: AppBackground, accent: RGB, canvas: string, 
   if (bg === 'themeCanvas') return null
   if (bg === 'pureBlack') return { image: 'none', opacity: 1, filter: 'none', base: '#000' }
   const layerOpacity = (() => {
-    const i = bg === 'liquid' ? 0.06 + 0.94 * intensity : 0.25 + 0.75 * intensity
+    const i = bg === 'liquid' || bg === 'artworkLiquid' ? 0.06 + 0.94 * intensity : 0.25 + 0.75 * intensity
     return dark ? i : i * 0.55
   })()
   const filter = `brightness(${1 + (brightness - 1) * (dark ? 0.22 : 0.12)})`
@@ -82,6 +82,12 @@ export function backgroundLayer(bg: AppBackground, accent: RGB, canvas: string, 
       case 'silk': image = url(silk([accent, fromHex(0xe9d5ff), fromHex(0xfbcfe8)], dark)); break
       case 'liquidMetal': image = url(metal(accent, dark)); break
       case 'liquid': image = url(liquid(accent, dark)); break
+      case 'artworkSilk': case 'artworkLiquid': {
+        const p = trackById(trackId).palette
+        const tone = parseHex(p.accent)!
+        image = url(bg === 'artworkSilk' ? silk([tone, parseHex(p.wash)!, scaled(parseHex(p.bg)!, 1.4, 0.05)], dark) : liquid(tone, dark))
+        break
+      }
       case 'artworkAdaptive': {
         const p = trackById(trackId).palette
         const c = [parseHex(p.accent)!, parseHex(p.wash)!, scaled(parseHex(p.bg)!, 1.4, 0.05)]
@@ -99,6 +105,6 @@ export function backgroundLayer(bg: AppBackground, accent: RGB, canvas: string, 
     cache.set(key, image)
   }
   let base = canvas
-  if (bg === 'artworkAdaptive' && dark) base = rgba(scaled(parseHex(trackById(trackId).palette.bg)!, 0.45))
+  if ((bg === 'artworkAdaptive' || bg === 'artworkSilk' || bg === 'artworkLiquid') && dark) base = rgba(scaled(parseHex(trackById(trackId).palette.bg)!, 0.45))
   return { image, opacity: layerOpacity, filter, base }
 }
