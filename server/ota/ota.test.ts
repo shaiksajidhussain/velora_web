@@ -201,6 +201,25 @@ describe('dashboard authentication', async () => {
     expect(health.status).toBe(200)
     expect((await health.json()).repos.android.offerable).toBe(4)
 
+    // Visitor counts: needs the session, then the server-side STATS_KEY; the key is sent to the counter, never to the browser.
+    expect((await h.adminStats(get('/api/admin/stats'))).status).toBe(401)
+    delete process.env.STATS_KEY
+    expect((await h.adminStats(get('/api/admin/stats', { cookie: session }))).status).toBe(503)
+    process.env.STATS_KEY = 'k'.repeat(24)
+    const seen: { url: string; key: string | null }[] = []
+    const realFetch = globalThis.fetch
+    globalThis.fetch = (async (u: string | URL | Request, init?: RequestInit) => {
+      seen.push({ url: String(u), key: new Headers(init?.headers).get('x-stats-key') })
+      return new Response(JSON.stringify({ app: 'velora', days: 7, totals: { views: 3, downloads: { ios: 1, android: 0, total: 1 } }, series: [] }), { status: 200 })
+    }) as typeof fetch
+    try {
+      const stats = await h.adminStats(get('/api/admin/stats?days=7', { cookie: session }))
+      expect(stats.status).toBe(200)
+      expect((await stats.json()).totals.views).toBe(3)
+      expect(seen[0].url).toMatch(/\/v1\/stats\?app=velora&days=7$/)
+      expect(seen[0].key).toBe('k'.repeat(24))
+    } finally { globalThis.fetch = realFetch; delete process.env.STATS_KEY }
+
     // A tampered or expired cookie is refused.
     expect(auth.validSession(get('/', { cookie: session.slice(0, -2) + 'zz' }))).toBe(false)
     expect(auth.validSession(get('/', { cookie: session }), Date.now() + 9 * 3600_000)).toBe(false)

@@ -16,4 +16,5 @@ export const ROUTES: Record<string, Partial<Record<string, Handler>>> = {
   '/api/admin/config': { PUT: h.adminConfig },
   '/api/admin/announcements': { PUT: h.adminAnnouncements },
   '/api/admin/health': { GET: h.adminHealth },
+  '/api/admin/stats': { GET: h.adminStats },
 }

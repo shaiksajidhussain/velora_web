@@ -4,6 +4,7 @@
 import { useState } from 'react'
 import { toast } from '../App'
 import { useBuilds } from './downloads'
+import { trackDownload } from './track'
 import { ReleaseCardSkeleton } from './Skeleton'
 import { type Channel, type Platform, type Release, SOURCE_URL, formatDate, formatSize, latest, useReleases } from './updatesApi'
 
@@ -23,7 +24,7 @@ function ReleaseCard({ r }: { r: Release }) {
     <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap', alignItems: 'baseline' }}>
       <div><div className="eyebrow">{NAMES[r.platform]} · {r.channel}</div>
         <div style={{ fontSize: 26, fontWeight: 700, marginTop: 4 }}>VELORA {r.version} <span className="muted" style={{ fontSize: 15, fontWeight: 500 }}>build {r.build}</span></div></div>
-      <a className="btn primary" href={r.downloadUrl} download>Download {r.platform === 'android' ? 'APK' : 'IPA'} · {formatSize(r.size)}</a>
+      <a className="btn primary" href={r.downloadUrl} download onClick={() => trackDownload(r.platform)}>Download {r.platform === 'android' ? 'APK' : 'IPA'} · {formatSize(r.size)}</a>
     </div>
     <div className="muted" style={{ fontSize: 13.5 }}>
       Released {formatDate(r.date)} · Needs {r.platform === 'android' ? 'Android' : 'iOS'} {r.minOS} or later · {r.downloads.toLocaleString()} downloads
@@ -48,7 +49,7 @@ function History({ list }: { list: Release[] }) {
       <tbody>{list.slice(1).map((r) => <tr key={r.id} style={{ borderTop: '1px solid var(--site-line)' }}>
         <td style={{ padding: '8px 0' }}>{r.version} ({r.build}){r.withdrawn ? ' · withdrawn' : ''}</td><td>{r.channel}</td><td>{formatDate(r.date)}</td>
         <td>{formatSize(r.size)}</td><td>{r.downloads.toLocaleString()}</td>
-        <td style={{ textAlign: 'right' }}><a href={r.downloadUrl} download>Download</a> · <button className="chip" onClick={() => copy(r.sha256, 'Checksum')}>SHA-256</button></td>
+        <td style={{ textAlign: 'right' }}><a href={r.downloadUrl} download onClick={() => trackDownload(r.platform)}>Download</a> · <button className="chip" onClick={() => copy(r.sha256, 'Checksum')}>SHA-256</button></td>
       </tr>)}</tbody>
     </table></details>
 }
@@ -97,7 +98,7 @@ export default function DownloadCentre() {
             : <div className="panel" style={{ padding: 20, display: 'grid', gap: 10 }}>
                 <div style={{ fontWeight: 700 }}>VELORA {fallback[p].version} for {NAMES[p]}</div>
                 <div className="muted" style={{ fontSize: 13.5 }}>{hasAny ? `No ${channel} build for ${NAMES[p]} yet.` : 'Test build. GitHub releases will appear here once published.'}</div>
-                <a className="btn primary" style={{ justifySelf: 'start' }} href={fallback[p].url} download>Download {p === 'android' ? 'APK' : 'IPA'}{fallback[p].size ? ` · ${fallback[p].size}` : ''}</a>
+                <a className="btn primary" style={{ justifySelf: 'start' }} href={fallback[p].url} download onClick={() => trackDownload(p)}>Download {p === 'android' ? 'APK' : 'IPA'}{fallback[p].size ? ` · ${fallback[p].size}` : ''}</a>
               </div>}
           <History list={list.filter((x) => ['stable', 'beta', 'alpha'].slice(0, ['stable', 'beta', 'alpha'].indexOf(channel) + 1).includes(x.channel))} />
           <h3 style={{ fontSize: 15, margin: '18px 0 8px' }}>How to install</h3>

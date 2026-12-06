@@ -6,6 +6,7 @@ import { PageSkeleton } from './site/Skeleton'
 const Playground = lazy(() => import('./site/Playground'))
 const Studio = lazy(() => import('./site/Studio'))
 const PacksPage = lazy(() => import('./site/PacksPage'))
+import { trackView } from './site/track'
 const DownloadCentre = lazy(() => import('./site/DownloadCentre'))
 const Admin = lazy(() => import('./site/Admin'))
 
@@ -22,7 +23,7 @@ export function App() {
   const [msg, setMsg] = useState<string | null>(null)
   toastSet = setMsg
   useEffect(() => { if (msg) { const t = setTimeout(() => setMsg(null), 2200); return () => clearTimeout(t) } }, [msg])
-  useEffect(() => { window.scrollTo(0, 0) }, [r])
+  useEffect(() => { window.scrollTo(0, 0); trackView(r) }, [r])
   const link = (href: string, label: string, id: string) => <a href={href} aria-current={r === id ? 'page' : undefined}>{label}</a>
   return <>
     <a href="#main" className="btn small" style={{ position: 'absolute', left: -9999 }} onFocus={(e) => (e.currentTarget.style.left = '12px')} onBlur={(e) => (e.currentTarget.style.left = '-9999px')}>Skip to content</a>

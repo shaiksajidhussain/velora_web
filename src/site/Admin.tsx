@@ -132,6 +132,42 @@ function Announcements({ initial }: { initial: Announcement[] }) {
   </div>
 }
 
+interface Stats { days: number; totals: { views: number; downloads: { ios: number; android: number; total: number } }; series: { day: string; views: number; downloads: { ios: number; android: number; total: number } }[] }
+
+/** Page views and download clicks per day, counted by the INKU API (counts only, no visitor data). */
+function Visitors() {
+  const [days, setDays] = useState(30)
+  const [stats, setStats] = useState<Stats | null>(null)
+  const [error, setError] = useState('')
+  useEffect(() => {
+    let live = true
+    setStats(null); setError('')
+    call<Stats>(`stats?days=${days}`).then((d) => { if (live) setStats(d) }).catch((e) => { if (live) setError((e as Error).message) })
+    return () => { live = false }
+  }, [days])
+  const peak = Math.max(1, ...(stats?.series.map((d) => d.views) ?? [1]))
+  return <div className="panel" style={{ padding: 18, display: 'grid', gap: 12 }}>
+    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+      <h3 style={{ margin: 0, fontSize: 16 }}>Visitors and downloads</h3>
+      <div className="chips">{[7, 30, 90].map((n) => <button key={n} className="chip" aria-pressed={days === n} onClick={() => setDays(n)}>{n} days</button>)}</div>
+    </div>
+    {error ? <p className="muted">{error}</p> : !stats ? <Skel w="70%" h={11} /> : <>
+      <div style={{ display: 'flex', gap: 22, flexWrap: 'wrap' }}>
+        <div><div style={{ fontSize: 26, fontWeight: 700 }}>{stats.totals.views.toLocaleString()}</div><div className="note">page views</div></div>
+        <div><div style={{ fontSize: 26, fontWeight: 700 }}>{stats.totals.downloads.total.toLocaleString()}</div><div className="note">download clicks</div></div>
+        <div><div style={{ fontSize: 26, fontWeight: 700 }}>{stats.totals.downloads.ios.toLocaleString()} / {stats.totals.downloads.android.toLocaleString()}</div><div className="note">iOS / Android</div></div>
+      </div>
+      <div style={{ display: 'grid', gap: 3, maxHeight: 320, overflow: 'auto' }}>
+        {[...stats.series].reverse().map((d) => <div key={d.day} style={{ display: 'grid', gridTemplateColumns: '84px 1fr 120px', gap: 8, alignItems: 'center', fontSize: 12.5 }}>
+          <span className="muted">{d.day.slice(5)}</span>
+          <span style={{ height: 8, borderRadius: 4, background: 'var(--site-line)' }}><span style={{ display: 'block', height: 8, borderRadius: 4, width: `${(d.views / peak) * 100}%`, background: 'var(--site-accent, #ffb547)' }} /></span>
+          <span style={{ textAlign: 'right' }}>{d.views} views · {d.downloads.total} dl</span>
+        </div>)}
+      </div>
+    </>}
+  </div>
+}
+
 export default function Admin() {
   const [session, setSession] = useState<{ signedIn: boolean; configured: boolean } | null>(null)
   const [data, setData] = useState<{ releases: Record<Platform, AdminRelease[]>; config: Config } | null>(null)
@@ -172,6 +208,7 @@ export default function Admin() {
             <section style={{ display: 'grid', gap: 18, gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', alignItems: 'start' }}>
               <div style={{ display: 'grid', gap: 10 }}><h3 style={{ margin: 0, fontSize: 16 }}>Update popup preview</h3>{live ? <Preview r={live} /> : <p className="muted">No live release on {platform}.</p>}</div>
               {data && <ConfigEditor config={data.config} reload={() => void reload()} />}
+              <Visitors />
               <Announcements initial={ann} />
               <div className="panel" style={{ padding: 18 }}>
                 <h3 style={{ margin: '0 0 8px', fontSize: 16 }}>Service health</h3>

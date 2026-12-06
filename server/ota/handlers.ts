@@ -199,6 +199,20 @@ export const adminAnnouncements = (req: Request) => admin(req, async () => {
   return json({ announcements: next }, req, { cache: 'no-store' })
 }, true)
 
+/**
+ * GET /api/admin/stats?days=30 — page views and download clicks per day, counted by the INKU API
+ * (the same service that serves the download links). The shared STATS_KEY stays on the server.
+ */
+export const adminStats = (req: Request) => admin(req, async () => {
+  const key = process.env.STATS_KEY
+  if (!key) return failure(req, 503, 'Visitor counts are not set up: STATS_KEY is missing.')
+  const days = Math.min(90, Math.max(1, Math.floor(Number(new URL(req.url).searchParams.get('days'))) || 30))
+  const base = process.env.STATS_API_URL ?? 'https://inkube.vercel.app'
+  const r = await fetch(`${base}/v1/stats?app=velora&days=${days}`, { headers: { 'x-stats-key': key, accept: 'application/json' } })
+  if (!r.ok) return failure(req, 502, `The counter answered ${r.status}.`)
+  return json(await r.json(), req, { cache: 'no-store' })
+})
+
 /** GET /api/admin/health — whether the service can see GitHub, and how each repository looks. */
 export const adminHealth = (req: Request) => admin(req, async () => {
   const conf = await loadConfig()

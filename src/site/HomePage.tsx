@@ -11,6 +11,8 @@ import { PackCard } from './AppearancePanel'
 import { Controls, ProgressBar } from '../phone/parts'
 import { useCurrentTrack } from '../engine/player'
 import { useBuilds } from './downloads'
+import { trackDownload } from './track'
+import { usePublicCounts } from './counts'
 import { Skel } from './Skeleton'
 
 const QUICK_THEMES: ThemeId[] = ['dark', 'oled', 'amethyst', 'ocean', 'porcelain', 'espresso', 'roseQuartz', 'titanium']
@@ -34,6 +36,7 @@ export function HomePage() {
   const [homeNav, goHome] = useNav('home')
   const track = useCurrentTrack()
   const builds = useBuilds()
+  const counts = usePublicCounts()
   return <>
     <div className="wrap">
       <section className="hero">
@@ -53,15 +56,18 @@ export function HomePage() {
             <button className="btn" onClick={() => setAppearance({ platform: a.platform === 'ios' ? 'android' : 'ios' })}>Show on {a.platform === 'ios' ? 'Android' : 'iOS'}</button>
           </div>
           <div className="downloads">
-            <a className="dl" href={builds.ios.url} download>
+            <a className="dl" href={builds.ios.url} download onClick={() => trackDownload('ios')}>
               <span className="t">Download for iPhone</span>
               <span className="s">{!builds.loaded ? <Skel w="85%" h={12} style={{ marginTop: 3 }} /> : ['IPA', builds.ios.version, builds.ios.size, 'iOS 26+', 'install with AltStore, SideStore or Sideloadly'].filter(Boolean).join(' · ')}</span>
             </a>
-            <a className="dl" href={builds.android.url} download>
+            <a className="dl" href={builds.android.url} download onClick={() => trackDownload('android')}>
               <span className="t">Download for Android</span>
               <span className="s">{!builds.loaded ? <Skel w="70%" h={12} style={{ marginTop: 3 }} /> : ['APK', builds.android.version, builds.android.size, '64-bit phones'].filter(Boolean).join(' · ')}</span>
             </a>
           </div>
+          {counts && (counts.downloads !== null || (counts.views !== null && counts.views > 0)) && <p className="note" style={{ marginTop: 14 }}>
+            {[counts.downloads !== null && `${counts.downloads.toLocaleString()} downloads`, counts.views ? `${counts.views.toLocaleString()} visits${counts.since ? ` since ${new Date(counts.since).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}` : ''}` : null].filter(Boolean).join(' · ')}
+          </p>}
           <p className="note" style={{ marginTop: 18 }}>Playback is simulated: the demo songs are made up and their sound is synthesised in your browser.</p>
         </div>
         <Phone width={360} nav={heroNav} label="Live VELORA preview" />
