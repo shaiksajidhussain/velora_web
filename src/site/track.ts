@@ -18,7 +18,7 @@ function send(event: Event) {
   } catch { /* the counter is optional */ }
 }
 
-let lastView = ''
+let lastView: string | null = null   // null, not '': the home page's route is the empty string
 /** One view per page the visitor opens (the admin page doesn't count). */
 export function trackView(route: string) {
   if (route === 'admin' || route === lastView) return
