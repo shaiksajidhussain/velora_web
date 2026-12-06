@@ -40,7 +40,7 @@ export function HomePage() {
   return <>
     <div className="wrap">
       <section className="hero">
-        <div>
+        <div className="hero-copy">
           <div className="eyebrow">VELORA for iPhone and Android</div>
           <h1 className="h1">Feel every sound.<br /><span className="muted">Then make it yours.</span></h1>
           <p className="lead">{COUNTS.home} Home layouts, {COUNTS.player} players, {COUNTS.themes} themes and {COUNTS.packs} Experience Packs. The phone beside this text is a live VELORA: tap through it, play a song, change its look.</p>
@@ -65,7 +65,7 @@ export function HomePage() {
               <span className="s">{!builds.loaded ? <Skel w="70%" h={12} style={{ marginTop: 3 }} /> : ['APK', builds.android.version, builds.android.size, '64-bit phones'].filter(Boolean).join(' · ')}</span>
             </a>
           </div>
-          {counts && (counts.downloads !== null || (counts.views !== null && counts.views > 0)) && <p className="note" style={{ marginTop: 14 }}>
+          {counts && (counts.downloads !== null || (counts.views !== null && counts.views > 0)) && <p className="note dl-count" style={{ marginTop: 14 }}>
             {[counts.downloads !== null && `${counts.downloads.toLocaleString()} downloads`, counts.views ? `${counts.views.toLocaleString()} visits${counts.since ? ` since ${new Date(counts.since).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}` : ''}` : null].filter(Boolean).join(' · ')}
           </p>}
           <p className="note" style={{ marginTop: 18 }}>Playback is simulated: the demo songs are made up and their sound is synthesised in your browser.</p>

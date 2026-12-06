@@ -134,6 +134,15 @@ footer.site { padding: 48px 0 64px; border-top: 1px solid var(--site-line); colo
 @media (max-width: 980px) {
   .hero, .split, .split.reverse, .split.play { grid-template-columns: 1fr; }
   .hero > :last-child, .split > .sticky-phone { justify-self: center; }
+  .hero { grid-template-columns: minmax(0, 1fr); }
+  .hero > * { min-width: 0; }
+  .hero > :last-child { max-width: 100%; zoom: min(1, calc((100vw - 40px) / 360px)); }
+  /* On a phone the download buttons come first, Android above iPhone, right under the headline. */
+  .hero-copy { display: flex; flex-direction: column; }
+  .hero-copy > * { order: 3; }
+  .hero-copy > .eyebrow, .hero-copy > .h1 { order: 0; }
+  .hero-copy > .downloads { order: 1; display: flex; flex-direction: column-reverse; max-width: none; }
+  .hero-copy > .dl-count { order: 2; }
   .sticky-phone { position: relative; top: 0; }
   section.block { padding: 64px 0; }
 }
