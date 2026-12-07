@@ -14,6 +14,7 @@ import { useBuilds } from './downloads'
 import { trackDownload } from './track'
 import { usePublicCounts } from './counts'
 import { Skel } from './Skeleton'
+import { Showcase } from './Showcase'
 
 const QUICK_THEMES: ThemeId[] = ['dark', 'oled', 'amethyst', 'ocean', 'porcelain', 'espresso', 'roseQuartz', 'titanium']
 const QUICK_PLAYERS: PlayerStyle[] = ['cinematic', 'vinyl', 'orbitGlass', 'typographyFirst', 'glass', 'hiFiStudio']
@@ -73,6 +74,8 @@ export function HomePage() {
         <Phone width={360} nav={heroNav} label="Live VELORA preview" />
       </section>
     </div>
+
+    <Showcase />
 
     <section className="block">
       <div className="wrap">
