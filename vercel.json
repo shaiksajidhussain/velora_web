@@ -2,9 +2,51 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
-  "rewrites": [{ "source": "/source.json", "destination": "/api/source" }],
+  "rewrites": [
+    {
+      "source": "/source.json",
+      "destination": "/api/source"
+    }
+  ],
   "headers": [
-    { "source": "/api/admin/(.*)", "headers": [{ "key": "cache-control", "value": "no-store" }, { "key": "x-frame-options", "value": "DENY" }] },
-    { "source": "/(.*)", "headers": [{ "key": "strict-transport-security", "value": "max-age=63072000" }, { "key": "x-content-type-options", "value": "nosniff" }, { "key": "referrer-policy", "value": "strict-origin-when-cross-origin" }] }
+    {
+      "source": "/api/(.*)",
+      "headers": [
+        {
+          "key": "x-robots-tag",
+          "value": "noindex, nofollow"
+        }
+      ]
+    },
+    {
+      "source": "/api/admin/(.*)",
+      "headers": [
+        {
+          "key": "cache-control",
+          "value": "no-store"
+        },
+        {
+          "key": "x-frame-options",
+          "value": "DENY"
+        }
+      ]
+    },
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "strict-transport-security",
+          "value": "max-age=63072000"
+        },
+        {
+          "key": "x-content-type-options",
+          "value": "nosniff"
+        },
+        {
+          "key": "referrer-policy",
+          "value": "strict-origin-when-cross-origin"
+        }
+      ]
+    }
   ]
 }

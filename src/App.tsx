@@ -7,6 +7,12 @@ const Playground = lazy(() => import('./site/Playground'))
 const Studio = lazy(() => import('./site/Studio'))
 const PacksPage = lazy(() => import('./site/PacksPage'))
 import { trackView } from './site/track'
+const ComparePage = lazy(() => import('./site/ComparePage'))
+const InstallPage = lazy(() => import('./site/InfoPages').then((m) => ({ default: m.InstallPage })))
+const FaqPage = lazy(() => import('./site/InfoPages').then((m) => ({ default: m.FaqPage })))
+const ChangelogPage = lazy(() => import('./site/InfoPages').then((m) => ({ default: m.ChangelogPage })))
+const PrivacyPage = lazy(() => import('./site/InfoPages').then((m) => ({ default: m.PrivacyPage })))
+const ContactPage = lazy(() => import('./site/InfoPages').then((m) => ({ default: m.ContactPage })))
 const DownloadCentre = lazy(() => import('./site/DownloadCentre'))
 const Admin = lazy(() => import('./site/Admin'))
 
@@ -31,18 +37,21 @@ export function App() {
       <div className="wrap">
         <a href="#/" className="brand" aria-label="VELORA home"><Eclipse size={28} /><span>VELORA</span></a>
         <nav className="nav-links" aria-label="Site">
-          {link('#/', 'Overview', '')}{link('#/playground', 'Playground', 'playground')}{link('#/studio', 'Theme Studio', 'studio')}{link('#/packs', 'Packs', 'packs')}{link('#/download', 'Download', 'download')}
+          {link('#/', 'Overview', '')}{link('#/playground', 'Playground', 'playground')}{link('#/studio', 'Theme Studio', 'studio')}{link('#/packs', 'Packs', 'packs')}{link('#/compare', 'Compare', 'compare')}{link('#/install', 'Install', 'install')}{link('#/faq', 'FAQ', 'faq')}{link('#/download', 'Download', 'download')}
         </nav>
       </div>
     </header>
     <main id="main">
       <Suspense fallback={<PageSkeleton />}>
-        {r === 'playground' ? <Playground /> : r === 'studio' ? <Studio /> : r === 'packs' ? <PacksPage /> : r === 'download' ? <DownloadCentre /> : r === 'admin' ? <Admin /> : <HomePage />}
+        {r === 'playground' ? <Playground /> : r === 'studio' ? <Studio /> : r === 'packs' ? <PacksPage /> : r === 'compare' ? <ComparePage /> : r === 'install' ? <InstallPage /> : r === 'faq' ? <FaqPage /> : r === 'changelog' ? <ChangelogPage /> : r === 'privacy' ? <PrivacyPage /> : r === 'contact' ? <ContactPage /> : r === 'download' ? <DownloadCentre /> : r === 'admin' ? <Admin /> : <HomePage />}
       </Suspense>
     </main>
     <footer className="site">
       <div className="wrap" style={{ display: 'flex', gap: 24, flexWrap: 'wrap', justifyContent: 'space-between' }}>
-        <div>VELORA · Feel every sound.<br />Based on <a href="https://github.com/kushagrasinghx/BitChord" target="_blank" rel="noreferrer">BitChord</a> by Kushagra Singh · GPL-3.0</div>
+        <div>Velora Music (VELORA) · Feel every sound.<br />Based on <a href="https://github.com/kushagrasinghx/BitChord" target="_blank" rel="noreferrer">BitChord</a> by Kushagra Singh · GPL-3.0</div>
+        <nav aria-label="More" className="foot-links">
+          <a href="#/changelog">What's new</a><a href="#/privacy">Privacy</a><a href="#/contact">Contact</a><a href="https://github.com/shaiksajidhussain/velora" target="_blank" rel="noreferrer">GitHub</a>
+        </nav>
         <div style={{ maxWidth: 520 }}>The previews use made-up releases, artwork drawn by this site and audio synthesised in your browser. No music service or account is connected.</div>
       </div>
     </footer>

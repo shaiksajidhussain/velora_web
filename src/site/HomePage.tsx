@@ -42,7 +42,7 @@ export function HomePage() {
     <div className="wrap">
       <section className="hero">
         <div className="hero-copy">
-          <div className="eyebrow">VELORA for iPhone and Android</div>
+          <div className="eyebrow">Velora Music for iPhone and Android</div>
           <h1 className="h1">Feel every sound.<br /><span className="muted">Then make it yours.</span></h1>
           <p className="lead">{COUNTS.home} Home layouts, {COUNTS.player} players, {COUNTS.themes} themes and {COUNTS.packs} Experience Packs. The phone beside this text is a live VELORA: tap through it, play a song, change its look.</p>
           <div style={{ marginTop: 26 }}>
@@ -120,8 +120,8 @@ export function HomePage() {
         <div className="eyebrow">Progress Bar Studio</div>
         <h2 className="h2">{COUNTS.progress} progress bars. Drag any of them.</h2>
         <p className="lead">Every bar below follows “{track.title}”. Wave and Spectrum are still, decorative shapes, not a reading of the audio, exactly as the apps label them.</p>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: 14, marginTop: 26 }}>
-          <PartsProvider dark>
+        <PartsProvider dark>
+          <div className="pb-grid">
             {PROGRESS_STYLES.map((p) => <div key={p.id} className="tile" data-on={a.progress.style === p.id} style={{ cursor: 'default', gap: 12 }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                 <div><div className="t">{p.title}</div><div className="s">{p.summary}</div></div>
@@ -129,8 +129,8 @@ export function HomePage() {
               </div>
               <div style={{ background: '#0c0c0f', borderRadius: 12, padding: '12px 16px' }}><ProgressBar options={{ style: p.id }} compact /></div>
             </div>)}
-          </PartsProvider>
-        </div>
+          </div>
+        </PartsProvider>
         <div style={{ maxWidth: 380, margin: '26px auto 0', background: 'linear-gradient(#24182a, #0f0b12)', borderRadius: 22, padding: '16px 20px' }}>
           <PartsProvider dark><Controls color="#fff" playFill="#fff" playInk="#111" /></PartsProvider>
         </div>
