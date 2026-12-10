@@ -5,7 +5,7 @@ const APP_REPO = `${GH}/velora`
 const ANDROID_REPO = `${GH}/velora-android`
 const SITE_REPO = `${GH}/velora_web`
 
-function Page({ eyebrow, title, lead, doc, children }: { eyebrow: string; title: string; lead?: string; doc: string; children: ReactNode }) {
+export function Page({ eyebrow, title, lead, doc, children }: { eyebrow: string; title: string; lead?: string; doc: string; children: ReactNode }) {
   useEffect(() => {
     const old = document.title
     document.title = `${doc} · Velora Music`
@@ -23,12 +23,14 @@ function Page({ eyebrow, title, lead, doc, children }: { eyebrow: string; title:
   )
 }
 
-const Ext = ({ href, children }: { href: string; children: ReactNode }) => <a href={href} target="_blank" rel="noreferrer">{children}</a>
+export const Ext = ({ href, children }: { href: string; children: ReactNode }) => <a href={href} target="_blank" rel="noreferrer">{children}</a>
 
 /* ------------------------------------------------------------------ Install */
 export function InstallPage() {
   return (
     <Page eyebrow="Install" doc="How to install" title="How to install VELORA" lead="VELORA is not in the App Store or Google Play yet, so you install it from this site. It takes a few minutes.">
+      <div className="callout"><strong>No computer?</strong> On iOS 27 or later you can do it all on your iPhone. <a href="#/sideload">Follow the no-computer guide</a>.</div>
+
       <h2>iPhone (iOS 26 or later)</h2>
       <p>On iPhone, VELORA is installed with a sideloading tool that signs the app with your own Apple ID. These tools are made by other people, so follow each tool's own guide for the exact steps. The usual way with Sideloadly:</p>
       <ol className="steps">
