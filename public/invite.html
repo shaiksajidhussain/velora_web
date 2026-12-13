@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Join my VELORA party</title>
+<meta property="og:title" content="Listen with me on VELORA">
+<meta property="og:description" content="Join the party and listen together.">
+<meta property="og:image" content="https://veloramusic.vercel.app/og-image.jpg">
+<link rel="icon" href="/favicon.svg">
+<style>
+  body{margin:0;min-height:100vh;display:grid;place-items:center;background:radial-gradient(120% 70% at 100% 0,#4a2a8f,transparent 70%),#08070d;color:#f5f3fa;font:16px/1.5 -apple-system,system-ui,sans-serif;text-align:center}
+  main{width:min(360px,100% - 40px);padding:32px 0}
+  img{width:72px;height:72px;border-radius:18px}
+  h1{font-size:28px;margin:16px 0 4px}
+  p{color:#b7b2c6;margin:0 0 20px}
+  .code{font:700 34px/1 ui-monospace,monospace;letter-spacing:.2em;margin:0 0 24px}
+  a.button{display:block;padding:15px;border-radius:999px;margin:10px 0;text-decoration:none;font-weight:600;background:#fff;color:#111}
+  a.button.quiet{background:rgba(255,255,255,.1);color:#fff}
+  small{display:block;margin-top:20px;color:#8f89a3}
+</style>
+</head>
+<body>
+<main>
+  <img src="/icon-1024.png" alt="">
+  <h1>Listen with me on VELORA</h1>
+  <p id="intro">Your party code</p>
+  <div class="code" id="code"></div>
+  <a class="button" id="open" href="#">Open in VELORA</a>
+  <a class="button quiet" href="/#/download">Get VELORA</a>
+  <a class="button quiet" href="/#/install">How to install</a>
+  <small>Installed it just now? Come back to this page and tap Open in VELORA, or enter the code under Listen Together.</small>
+</main>
+<script>
+  var code = (location.pathname.split('/')[2] || '').toUpperCase()
+  var valid = /^[A-Z0-9]{6}$/.test(code)
+  if (valid) {
+    var server = new URLSearchParams(location.search).get('server')
+    document.getElementById('code').textContent = code
+    document.getElementById('open').href = 'bitchord://party/' + code + (server ? '?server=' + encodeURIComponent(server) : '')
+  } else {
+    document.getElementById('intro').textContent = 'This invite link is incomplete. Ask for a new one.'
+    document.getElementById('open').hidden = true
+    document.getElementById('code').hidden = true
+  }
+</script>
+</body>
+</html>

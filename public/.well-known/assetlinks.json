@@ -1,0 +1,14 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.velora.music",
+      "sha256_cert_fingerprints": [
+        "90:99:88:0E:65:F6:5D:A5:BF:E1:96:87:B9:75:33:BE:28:FD:4C:D8:40:3A:62:87:A1:C8:BF:F0:03:A7:B1:DD"
+      ]
+    }
+  }
+]

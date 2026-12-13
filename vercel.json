@@ -6,6 +6,10 @@
     {
       "source": "/source.json",
       "destination": "/api/source"
+    },
+    {
+      "source": "/invite/:code",
+      "destination": "/invite.html"
     }
   ],
   "headers": [
