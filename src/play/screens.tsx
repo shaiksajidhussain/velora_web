@@ -9,6 +9,7 @@ import { ARTISTS, HOME_FEED, fmt, itemFor, lyricsState, trackById, upsert, type 
 import { enqueue, playList, playTrack, usePlayer, setShuffle, cycleRepeat, setVolume, toggleLike } from './player'
 import { setPrefs, usePrefs, capabilities } from './engine'
 import { useLayout } from './desktop'
+import { SkelRows } from './skeleton'
 import { searchAll, useQuota, regionOptions, setRegion, clearSearchCache, type SearchResult } from './data'
 import { addToPlaylist, clearHistory, createPlaylist, deletePlaylist, exportData, importData, removeFromPlaylist, renamePlaylist, storageUsage, useStore, get as store, update } from './store'
 import { setNav, toast, useNav, type Detail as DetailT } from './ui'
@@ -75,6 +76,17 @@ export function SearchPage() {
   }, [q, filter])
   const list = useMemo(() => [...(res?.jiosaavn ?? []), ...(res?.youtube ?? []), ...(res?.audius ?? [])], [res])
   const ids = list.map((t) => t.id)
+  const [view, setView] = useState<'all' | 'songs' | 'albums' | 'artists'>('all')
+  // Albums and artists are read from the songs that came back: one card each, with the cover of the first song found for it.
+  const { artists, albums } = useMemo(() => {
+    const a = new Map<string, { name: string; art: string; n: number }>(), b = new Map<string, { name: string; artist: string; art: string }>()
+    for (const t of list) {
+      const who = t.artist.split(/,|&| feat\.? | x /i)[0].trim()
+      if (who && who.toLowerCase() !== 'unknown artist') { const e = a.get(who.toLowerCase()); if (e) e.n++; else a.set(who.toLowerCase(), { name: who, art: t.id, n: 1 }) }
+      if (t.album && t.album.trim() && !b.has(t.album.toLowerCase())) b.set(t.album.toLowerCase(), { name: t.album.trim(), artist: who, art: t.id })
+    }
+    return { artists: [...a.values()].sort((x, y) => y.n - x.n).slice(0, 12), albums: [...b.values()].slice(0, 12) }
+  }, [list])
   return <>
     <div style={{ padding: '14px 18px 4px', fontSize: 17, fontWeight: 700, color: 'var(--text)', textAlign: 'center' }}>Search</div>
     <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '8px 18px' }}>
@@ -92,13 +104,22 @@ export function SearchPage() {
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, padding: '0 18px' }}>
         {['Telugu hits', 'Tamil melodies', 'Hindi romantic', 'Korean ballads', 'Lo-fi beats', 'Acoustic covers', 'Classical piano', 'Indie electronic'].map((s) => <Pill key={s} onClick={() => setQ(s)}>{s}</Pill>)}</div>
     </> : <>
-      {busy && !res && <Empty>Searching…</Empty>}
-      {res && res.jiosaavn.length > 0 && <>
-        {res.jiosaavn.map((t, i) => <SongRow key={t.id} id={t.id} ids={ids} i={i} />)}</>}
-      {res && (res.youtube.length ? <>
-        {res.youtube.map((t, i) => <SongRow key={t.id} id={t.id} ids={ids} i={res.jiosaavn.length + i} />)}</> : null)}
-      {res && res.audius.length > 0 && <>
-        {res.audius.map((t, i) => <SongRow key={t.id} id={t.id} ids={ids} i={res.youtube.length + res.jiosaavn.length + i} />)}</>}
+      {busy && !res && <SkelRows n={9} />}
+      {res && list.length > 0 && <div className="hscroll" style={{ display: 'flex', gap: 8, padding: '2px 18px 6px', overflowX: 'auto' }}>
+        {(['all', 'songs', 'albums', 'artists'] as const).map((v) => <Pill key={v} on={view === v} onClick={() => setView(v)}>{v === 'all' ? 'All' : v[0].toUpperCase() + v.slice(1)}</Pill>)}</div>}
+      {res && list.length > 0 && (view === 'all' || view === 'songs') && <>
+        <div style={h2}>Songs</div>
+        {list.map((t, i) => <SongRow key={t.id} id={t.id} ids={ids} i={i} />)}</>}
+      {res && albums.length > 0 && (view === 'all' || view === 'albums') && <>
+        <div style={h2}>Albums</div>
+        <div className="hscroll" style={{ display: 'flex', gap: 12, padding: '0 18px 6px', overflowX: 'auto' }}>
+          {albums.map((a) => <button key={a.name} className="pbtn" onClick={() => { setQ(`${a.name} ${a.artist}`); setView('songs') }} style={{ flex: 'none', width: 132, textAlign: 'left', color: 'var(--text)' }}>
+            <Art src={cover(a.art)} size={132} radius={12} /><div className="ell" style={{ fontSize: 13, fontWeight: 600, marginTop: 7, width: 132 }}>{a.name}</div><div className="ell" style={{ fontSize: 11, color: 'var(--text2)', width: 132 }}>{a.artist}</div></button>)}</div></>}
+      {res && artists.length > 0 && (view === 'all' || view === 'artists') && <>
+        <div style={h2}>Artists</div>
+        <div className="hscroll" style={{ display: 'flex', gap: 14, padding: '0 18px 6px', overflowX: 'auto' }}>
+          {artists.map((a) => <button key={a.name} className="pbtn" onClick={() => setNav({ detail: { kind: 'artist', id: a.name } })} style={{ flex: 'none', width: 92, textAlign: 'center', color: 'var(--text)' }}>
+            <Art src={cover(a.art)} size={92} radius={46} /><div className="ell" style={{ fontSize: 13, fontWeight: 600, marginTop: 7, width: 92 }}>{a.name}</div><div style={{ fontSize: 11, color: 'var(--text3)' }}>Artist</div></button>)}</div></>}
       {res && !list.length && !busy && !quota.exhausted && <Empty>No results for “{q}”.</Empty>}
     </>}
     <button style={{ display: 'none' }} onClick={() => go('home')} />
@@ -121,11 +142,11 @@ export function Explore() {
       {MOODS.map(([g, c, q]) => <button key={g} className="pbtn" onClick={() => gs(q)} style={{ height: 64, borderRadius: 12, textAlign: 'left', background: `linear-gradient(135deg, ${c}, color-mix(in srgb, ${c} 55%, #000))`, padding: 12, color: '#fff', fontWeight: 700, fontSize: 15 }}>{g}</button>)}
     </div>
     <div style={h2}>Trending now</div>
-    {picks.length ? picks.slice(0, 10).map((it, i) => <SongRow key={it.id} id={it.track} n={i + 1} ids={picks.map((x) => x.track)} i={i} />) : <Empty>Loading the charts…</Empty>}
+    {picks.length ? picks.slice(0, 10).map((it, i) => <SongRow key={it.id} id={it.track} n={i + 1} ids={picks.map((x) => x.track)} i={i} />) : <SkelRows n={8} />}
   </>
 }
 
-// Station artwork: the cover of the first JioSaavn match for the station name (metadata only, never YouTube, so no quota is spent).
+// Station artwork: the cover of the first YouTube result for the station name.
 // Fetched when a card scrolls into view and remembered on this device.
 const stationArt = new Map<string, string>(); const stationKey = 'velora.play.radioArt'
 try { for (const [k, v] of Object.entries(JSON.parse(localStorage.getItem(stationKey) || '{}'))) stationArt.set(k, v as string) } catch { /* none saved */ }
@@ -139,13 +160,14 @@ function StationCard({ name, onOpen }: { name: string; onOpen: () => void }) {
     let live = true
     const io = new IntersectionObserver((e) => {
       if (!e[0].isIntersecting) return; io.disconnect()
-      searchAll(name, 'jiosaavn').then((r) => { const t = r.jiosaavn[0]; if (!live || !t) return; const u = cover(t.id); stationArt.set(name, u); try { localStorage.setItem(stationKey, JSON.stringify(Object.fromEntries(stationArt))) } catch { /* full */ } setImg(u) }).catch(() => {})
+      searchAll(name, 'youtube').then((r) => { const t = r.youtube[0]; if (!live || !t) return; const u = cover(t.id); stationArt.set(name, u); try { localStorage.setItem(stationKey, JSON.stringify(Object.fromEntries(stationArt))) } catch { /* full */ } setImg(u) }).catch(() => {})
     }, { rootMargin: '200px' })
     io.observe(ref.current); return () => { live = false; io.disconnect() }
   }, [img, name])
   return <button ref={ref} className="pbtn" onClick={onOpen} aria-label={`${name} radio`}
     style={{ position: 'relative', aspectRatio: '1', borderRadius: 16, overflow: 'hidden', textAlign: 'left', color: '#fff', display: 'block', padding: 0,
       background: `radial-gradient(120% 90% at 20% 0%, hsl(${h} 75% 55%), hsl(${(h + 50) % 360} 70% 28%) 60%, hsl(${(h + 90) % 360} 60% 14%))`, boxShadow: '0 8px 22px #0005' }}>
+    {!img && <span className="sk" style={{ position: 'absolute', inset: 0, opacity: 0.35 }} aria-hidden />}
     {img && <img src={img} alt="" loading="lazy" draggable={false} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }} />}
     <span style={{ position: 'absolute', inset: 0, background: 'linear-gradient(to top, rgba(0,0,0,.78), rgba(0,0,0,0) 55%)' }} />
     <span style={{ position: 'absolute', top: 10, left: 10, width: 28, height: 28, borderRadius: 99, display: 'grid', placeItems: 'center', background: 'rgba(0,0,0,.4)', backdropFilter: 'blur(8px)' }}><Icon name="radio" size={15} /></span>
@@ -281,7 +303,7 @@ export function Detail({ d }: { d: NonNullable<DetailT> }) {
       {pl && <button className="play-pill" onClick={() => { const n = prompt('Rename playlist', pl.name); if (n) renamePlaylist(pl.id, n) }}>Rename</button>}
       {pl && <button className="play-pill" onClick={() => { if (confirm('Delete this playlist?')) { deletePlaylist(pl.id); setNav({ detail: null }) } }}>Delete</button>}
     </div>
-    {d.kind === 'artist' && !artistRes && <Empty>Loading…</Empty>}
+    {d.kind === 'artist' && !artistRes && <SkelRows n={8} />}
     {ids.map((id, i) => <SongRow key={id + i} id={id} ids={ids} i={i} />)}
     {!ids.length && d.kind !== 'artist' && <Empty>Nothing here yet.</Empty>}
   </>
@@ -417,6 +439,6 @@ export function AppearanceOverlay() {
 }
 export function StudioOverlay() {
   return <div className="play-overlay"><div className="close"><button className="play-pill on" onClick={() => setNav({ overlay: null })}>Done</button></div>
-    <Suspense fallback={<Empty>Loading…</Empty>}><Studio /></Suspense></div>
+    <Suspense fallback={<SkelRows n={6} />}><Studio /></Suspense></div>
 }
 void upsert; void ARTISTS; void lyricsState; void portrait; void itemArt; void useTap; void update; void store; void removeFromPlaylist

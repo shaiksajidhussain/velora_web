@@ -48,7 +48,8 @@ async function beYoutubeState(): Promise<string | undefined> {
 const dedupe = (a: Track[]) => a.filter((t, i) => a.findIndex((u) => u.id === t.id) === i)
 async function backendSearch(q: string, filter: 'all' | 'youtube' | 'audius' | 'previews' | 'jiosaavn'): Promise<SearchResult | null> {
   const region = store().settings.region
-  const prov = filter === 'youtube' ? ['youtube', 'ytmusic'] : filter === 'audius' ? ['audius', 'jamendo'] : filter === 'previews' ? ['itunes'] : filter === 'jiosaavn' ? ['jiosaavn'] : ['jiosaavn', 'ytmusic', 'youtube', 'audius', 'jamendo', 'itunes']
+  // Everything searched is YouTube: one source whose songs all play the same way (the official embed), so no result ends at "full length unavailable".
+  const prov = filter === 'audius' ? ['audius', 'jamendo'] : ['ytmusic', 'youtube']
   const get = (list: string[]) => be<{ byProvider: Record<string, BeTrack[]>; notes: { provider: string; ok: boolean; error?: string }[] }>(`/v1/search?q=${encodeURIComponent(q)}&region=${region}&limit=20&providers=${list.join(',')}`)
   const j = prov.length ? await get(prov) : ({ byProvider: {}, notes: [] } as any)
   if (!j) return null
@@ -85,7 +86,7 @@ export async function loadHome(force = false) {
   const [trend, au] = home ? [{ items: [] as YtItem[], error: await beYoutubeState() }, [] as any[]] : await Promise.all([ytApi(`/api/play?op=trending&region=${region}`, 'yt:t:' + region), once('au:trend', async () => { const k = 'au:trend'; const hit = fromCache<any[]>(k); if (hit) return hit; try { const j = await (await fetch(`${AU}/tracks/trending?app_name=${APP}`)).json(); const d = (j.data ?? []).filter((t: any) => t.is_streamable !== false).slice(0, 14); putCache(k, d); return d } catch { return fromCache<any[]>(k, true) ?? [] } })])
   const shelf = (id: string) => (home?.shelves.find((x) => x.id === id)?.items ?? []).map(fromBe)
   const yts = home ? dedupe([...shelf('trending-ytmusic'), ...shelf('trending-youtube')]) : trend.items.map(yt), jio = home ? shelf('trending-jiosaavn') : [], aus = home ? [...shelf('trending-audius'), ...shelf('trending-jamendo')] : au.map(auTrack)
-  const lead = region === 'IN' && jio.length ? [...jio, ...yts].slice(0, 20) : yts.length ? yts : jio.length ? jio : aus.length > 12 ? aus.slice(0, 16) : []
+  const lead = yts.length ? yts : aus.length > 12 ? aus.slice(0, 16) : []
   if (lead.length) { fillSection('picks', lead.slice(0, 8), { labels: ['Trending', 'New', '', ''] }); fillSection('albums', lead.slice(4)); fillSection('madeForYou', lead.slice(2, 12).reverse(), { kind: 'playlist' }); fillSection('daily', [...lead].sort(() => 0.5 - Math.random()), { kind: 'mix' }) }
   if (aus.length) fillSection('discovery', aus, { kind: 'station' })
   fallback = { recent: yts.slice(6, 18), fav: (aus.length ? aus : yts.slice(10, 22)) }

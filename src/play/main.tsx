@@ -16,6 +16,7 @@ appearanceStore.subscribe(() => { clearTimeout(saveT); saveT = window.setTimeout
 addEventListener('pagehide', saveLocally)
 
 tabOptions.radio = true
+tabOptions.output = false   // the web has no output picker: the player's bottom row is just Lyrics and Queue
 enableMouseDragScroll()
 createRoot(document.getElementById('root')!).render(<StrictMode><Shell /></StrictMode>)
 

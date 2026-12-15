@@ -1,8 +1,8 @@
 // The thirteen Now Playing layouts (PlayerStyles.swift), with lyrics, the queue and the player's
 // appearance menu. All draw the same player state, controls and gestures.
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { useEffect, useLayoutEffect, useRef, type CSSProperties, type ReactNode } from 'react'
 import { usePhone } from './context'
-import { Art, Controls, Explicit, LikeButton, ProgressBar, StatusBar, WithPosition, useNowTrack } from './parts'
+import { Art, Controls, tabOptions, Explicit, LikeButton, ProgressBar, StatusBar, WithPosition, useNowTrack } from './parts'
 import { Icon } from './Icon'
 import { cover } from '../demo/artwork'
 import { fmt, lyricsFor, trackById, type Track } from '../demo/content'
@@ -56,7 +56,7 @@ function Footer({ ink = '#fff' }: { ink?: string }) {
       style={{ width: 44, height: 36, borderRadius: 10, color: on ? 'var(--accent)' : ink, background: on ? 'rgba(255,255,255,.12)' : 'transparent' }}><Icon name={icon} size={21} /></button>
   return <div style={{ display: 'flex', justifyContent: 'space-around', alignItems: 'center', color: ink, opacity: 0.9 }}>
     {b('lyrics', 'Lyrics', pane === 'lyrics', () => setPane(pane === 'lyrics' ? 'player' : 'lyrics'))}
-    {b('airplay', 'Output', false, () => {})}
+    {tabOptions.output && b('airplay', 'Output', false, () => {})}
     {b('queue', 'Queue', pane === 'queue', () => setPane(pane === 'queue' ? 'player' : 'queue'))}
   </div>
 }
@@ -227,19 +227,25 @@ function LyricsView({ tr, big, ink = '#fff' }: { tr: Track; big?: boolean; ink?:
   return <WithPosition>{(pos) => <LyricLines tr={tr} pos={pos} big={big} ink={ink} />}</WithPosition>
 }
 
-/** Synced lines: the current one held a third of the way down, measured so wrapped lines never overlap. */
+/** Synced lines. The current one is kept a little below the top as the song plays; the list scrolls freely by hand, and following resumes a few seconds after you stop. */
 function LyricLines({ tr, pos, big, ink }: { tr: Track; pos: number; big?: boolean; ink: string }) {
   const { still } = usePhone()
   const lines = lyricsFor(tr)
-  if (!lines.length) return <div style={{ padding: '60px 30px', textAlign: 'center', color: ink, opacity: 0.6, fontSize: 15 }}>No time-synced lyrics for this song.</div>
   let cur = 0
   lines.forEach((l, i) => { if (l.time <= pos) cur = i })
+  const box = useRef<HTMLDivElement>(null)
   const refs = useRef<(HTMLButtonElement | null)[]>([])
-  const [y, setY] = useState(0)
-  useLayoutEffect(() => { setY(refs.current[cur]?.offsetTop ?? 0) }, [cur, tr.id, big])
-  return <div style={{ height: '100%', overflow: 'hidden', position: 'relative', WebkitMaskImage: 'linear-gradient(transparent, #000 12%, #000 80%, transparent)', maskImage: 'linear-gradient(transparent, #000 12%, #000 80%, transparent)' }}>
-    <div style={{ transform: `translateY(${110 - y}px)`, transition: still ? 'none' : 'transform .6s cubic-bezier(.2,.7,.2,1)', padding: '0 26px', position: 'relative' }}>
-      {lines.map((l, i) => <button key={i} ref={(el) => { refs.current[i] = el }} className="pbtn" onClick={still ? undefined : () => seek(l.time + 0.05)}
+  const handUntil = useRef(0)
+  const hand = () => { handUntil.current = Date.now() + 3500 }
+  useLayoutEffect(() => {
+    const el = box.current, ln = refs.current[cur]; if (!el || !ln || Date.now() < handUntil.current) return
+    el.scrollTo({ top: Math.max(0, ln.offsetTop - 110), behavior: still ? 'auto' : 'smooth' })
+  }, [cur, tr.id, big, still, lines.length])
+  if (!lines.length) return <div style={{ padding: '60px 30px', textAlign: 'center', color: ink, opacity: 0.6, fontSize: 15 }}>No time-synced lyrics for this song.</div>
+  return <div ref={box} data-no-swipe className="lyric-scroll" onWheel={hand} onTouchStart={hand} onTouchMove={hand} onPointerDown={hand}
+    style={{ height: '100%', overflowY: 'auto', position: 'relative', overscrollBehavior: 'contain', touchAction: 'pan-y', scrollbarWidth: 'none', WebkitMaskImage: 'linear-gradient(transparent, #000 12%, #000 80%, transparent)', maskImage: 'linear-gradient(transparent, #000 12%, #000 80%, transparent)' }}>
+    <div style={{ padding: '110px 26px 260px' }}>
+      {lines.map((l, i) => <button key={i} ref={(el) => { refs.current[i] = el }} className="pbtn" onClick={still ? undefined : () => { handUntil.current = 0; seek(l.time + 0.05) }}
         style={{ display: 'block', textAlign: 'left', padding: '7px 0', fontSize: big ? 28 : 23, fontWeight: 800, letterSpacing: -0.4, lineHeight: 1.15, color: ink, width: '100%', placeItems: 'initial',
           opacity: i === cur ? 1 : 0.32, transition: 'opacity .4s' }}>{l.text}</button>)}
     </div>
@@ -372,6 +378,7 @@ function Pane({ tr }: { tr: Track }) {
   return <div className="pane" style={{ position: 'absolute', inset: 0, background: `color-mix(in srgb, ${tr.palette.bg} 55%, rgba(0,0,0,.9))`, backdropFilter: 'blur(30px)', color: '#fff', display: 'flex', flexDirection: 'column', zIndex: 5 }}>
     <StatusBar light />
     <div style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '6px 20px 12px' }}>
+      <button className="pbtn" aria-label="Back to player" onClick={() => setPane('player')} style={{ width: 32, height: 32, color: '#fff', flex: 'none' }}><Icon name="chevronDown" size={22} /></button>
       <Art src={cover(tr.id)} size={48} radius={8} />
       <div style={{ flex: 1, minWidth: 0 }}><Titles tr={tr} size={16} /></div>
     </div>
@@ -380,9 +387,7 @@ function Pane({ tr }: { tr: Track }) {
     </div>
     <Stack style={{ padding: '10px 24px 26px' }} gap={12}>
       <ProgressBar color="#fff" compact /><Controls color="#fff" size={0.75} playFill="#fff" playInk="#111" />
-      <div style={{ display: 'flex', justifyContent: 'center' }}>
-        <button className="pbtn" onClick={() => setPane('player')} style={{ color: '#fff', fontSize: 13, fontWeight: 600, padding: '6px 14px', borderRadius: 99, background: 'rgba(255,255,255,.12)' }}>Back to player</button>
-      </div>
+      <Footer />
     </Stack>
   </div>
 }

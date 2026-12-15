@@ -62,7 +62,7 @@ const Title = ({ text, size = 21, weight = 700, style }: { text: string; size?: 
 /** Songs or cards in sideways pages of `per` rows. */
 function Pages({ items, per, children }: { items: Item[]; per: number; children: (page: Item[], start: number) => ReactNode }) {
   const pages: Item[][] = []; for (let i = 0; i < items.length; i += per) pages.push(items.slice(i, i + per))
-  return <Row gap={14}>{pages.map((p, i) => <div key={i} style={{ flex: '0 0 88%', maxWidth: 420, scrollSnapAlign: 'start' }}>{children(p, i * per)}</div>)}</Row>
+  return <Row gap={14}>{pages.map((p, i) => <div key={i} style={{ flex: '0 0 min(340px, calc(100vw - 76px))', minWidth: 0, scrollSnapAlign: 'start' }}>{children(p, i * per)}</div>)}</Row>
 }
 
 /** Swipeable large cards with a pager under them. */
@@ -89,21 +89,15 @@ function RoundRow({ it }: { it: Item }) {
 }
 
 function RankedSongs({ items }: { items: Item[] }) {
-  return <Pages items={items} per={4}>{(page, start) => page.map((it, o) => <Tap key={it.id + o} it={it} style={{ width: '100%' }}>
+  return <Pages items={items} per={4}>{(page, start) => page.map((it, o) => it.track === 'ph'
+    // Not loaded yet: a shimmering row of the same shape.
+    ? <div key={it.id + o} aria-hidden style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '7px 0', borderBottom: '0.5px solid var(--hairline)' }}>
+      <span className="skel" style={{ width: 46, height: 46, borderRadius: 7, flex: 'none' }} /><span className="skel" style={{ width: 22, height: 16, borderRadius: 4, flex: 'none' }} />
+      <div style={{ flex: 1, display: 'grid', gap: 8 }}><span className="skel" style={{ height: 12, width: '60%', borderRadius: 6 }} /><span className="skel" style={{ height: 10, width: '35%', borderRadius: 6 }} /></div></div>
+    : <Tap key={it.id + o} it={it} style={{ width: '100%' }}>
     <div style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '7px 0', borderBottom: '0.5px solid var(--hairline)' }}>
       <Cover it={it} w={46} radius={7} /><span style={{ minWidth: 22, fontSize: 17, fontWeight: 700, fontVariantNumeric: 'tabular-nums' }}>{start + o + 1}</span><Texts it={it} big={{ fontWeight: 500 }} /></div></Tap>)}</Pages>
 }
-function RankedCards({ items, numbered = true }: { items: Item[]; numbered?: boolean }) {
-  return <Row gap={12}>{items.map((it, i) => <Tap key={it.id + i} it={it} style={{ flex: 'none', scrollSnapAlign: 'start' }}>
-    <div style={{ position: 'relative', width: 142, height: 196, borderRadius: 18, overflow: 'hidden', color: '#fff' }}>
-      <Art src={itemArt(it)} size={142} ratio={142 / 196} radius={0} />
-      <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(to bottom, rgba(0,0,0,.35), transparent 35%, transparent 50%, rgba(0,0,0,.82))' }} />
-      {numbered && <div style={{ position: 'absolute', top: 2, left: 12, fontSize: 44, fontWeight: 800 }}>{i + 1}</div>}
-      <div style={{ position: 'absolute', left: 12, right: 12, bottom: 12 }}><div style={{ fontSize: 14, fontWeight: 700, lineHeight: 1.2, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{it.title}</div>
-        <div className="ell" style={{ fontSize: 12, opacity: 0.85 }}>{it.subtitle}</div></div>
-    </div></Tap>)}</Row>
-}
-
 // ----- shelves under the opening
 
 function Shelf({ k, s }: { k: K; s: { title: string; items: Item[] } }) {
@@ -117,7 +111,7 @@ function Shelf({ k, s }: { k: K; s: { title: string; items: Item[] } }) {
     : <Title text={s.title} />
   const body = (() => {
     switch (k) {
-      case 'monthlyPulse': return s.title && items.filter((x) => x.kind === 'single').length > items.length / 2 ? <RankedSongs items={items} /> : <RankedCards items={items} />
+      case 'monthlyPulse': return <RankedSongs items={items} />
       case 'soundIndex': return <Pages items={items} per={3}>{(p) => <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1fr)', gap: 10 }}>{p.map((it, o) => <IndexRow key={it.id + o} it={it} />)}</div>}</Pages>
       case 'glassConsole': return <Row gap={12}>{items.map((it, o) => <Tap key={it.id + o} it={it} style={{ flex: 'none', width: 156, padding: 12, scrollSnapAlign: 'start', ...pane(28) }}>
         <Cover it={it} w={132} radius={18} /><div style={{ marginTop: 10 }}><Texts it={it} /></div></Tap>)}</Row>
@@ -174,7 +168,6 @@ function Opening({ k, lead, picks, month }: { k: K; lead: Item; picks: Item[]; m
     case 'monthlyPulse': return <>
       <div onClick={() => go('profile')} style={{ padding: '12px 18px 20px', fontSize: 30, fontWeight: 700, lineHeight: 1.15, color: 'var(--text2)', cursor: 'pointer' }}>
         {month && month.minutes > 0 ? <>You listened for <span style={{ color: 'var(--text)' }}>{month.minutes.toLocaleString()} minutes</span> this {monthName}.</> : <>Play something, and your {monthName} shows up here.</>}</div>
-      {month && month.artists.length > 0 && <><Title text="Your top artists" /><div style={{ paddingBottom: 26 }}><RankedCards items={month.artists} /></div></>}
       {month && month.songs.length > 0 && <><Title text="Your top songs" /><div style={{ paddingBottom: 26 }}><RankedSongs items={month.songs.map((x) => ({ ...x.item, subtitle: `${x.item.subtitle} · ${x.plays}` }))} /></div></>}
     </>
     case 'soundIndex': return <div style={{ padding: '8px 18px 12px' }}>

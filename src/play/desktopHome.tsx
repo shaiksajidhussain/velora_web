@@ -8,6 +8,7 @@ import { S } from '../phone/home'
 import { trackById, type Item } from './content'
 import { playList, playTrack, toggleLike, usePlayer } from './player'
 import { setNav } from './ui'
+import { SkelCards, SkelRows } from './skeleton'
 
 const TABS = ['Home', 'Hot & New', "Editor's Picks"] as const
 const SOURCES: Record<(typeof TABS)[number], { songs: string[]; albums: string[] }> = {
@@ -57,10 +58,12 @@ export function DesktopHome() {
   const albums = rotate(pool(src.albums)), artists = rotate(uniq(S.artists?.items ?? [])), back = uniq(S.recent?.items ?? [])
   const alb = Carousel({ items: albums }), art = Carousel({ items: artists, round: true })
   const slide = (r: React.RefObject<HTMLDivElement | null>, d: number) => r.current?.scrollBy({ left: d * Math.max(300, (r.current?.clientWidth ?? 600) * 0.8), behavior: 'smooth' })
+  const waiting = songs.length === 0 && albums.length === 0
   return <div className="dh">
     <div className="dh-tabs" role="tablist">{TABS.map((t) => <button key={t} role="tab" aria-selected={tab === t} className="pbtn dh-tab" onClick={() => setTab(t)}>{t}</button>)}</div>
     <Head title="Recommended Songs"><Round icon="radio" label="Infinite radio" onClick={() => queue.length && playList(queue, 0)} /><Round icon="shuffle" label="Refresh" onClick={() => setTurn((n) => n + 6)} /></Head>
-    <div className="dh-songs">{songs.map((it, i) => <SongRow key={it.id + i} it={it} queue={queue} index={i} />)}</div>
+    {waiting ? <div className="dh-songs-sk"><SkelRows n={6} pad={6} /><SkelRows n={6} pad={6} /></div> : <div className="dh-songs">{songs.map((it, i) => <SongRow key={it.id + i} it={it} queue={queue} index={i} />)}</div>}
+    {waiting && <><Head title="Recommended Albums" /><SkelCards n={6} size={190} /><Head title="Recommended Artists" /><SkelCards n={7} size={150} round /></>}
     {albums.length > 0 && <><Head title="Recommended Albums"><Round icon="shuffle" label="Refresh" onClick={() => setTurn((n) => n + 6)} /><Round icon="chevronLeft" label="Previous" onClick={() => slide(alb.ref, -1)} /><Round icon="chevronRight" label="Next" onClick={() => slide(alb.ref, 1)} /></Head>{alb.el}</>}
     {artists.length > 0 && <><Head title="Recommended Artists"><Round icon="chevronLeft" label="Previous" onClick={() => slide(art.ref, -1)} /><Round icon="chevronRight" label="Next" onClick={() => slide(art.ref, 1)} /></Head>{art.el}</>}
     {back.length > 0 && <><Head title="Jump Back In" />

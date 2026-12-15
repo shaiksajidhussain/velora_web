@@ -283,3 +283,21 @@ body { overflow: hidden; background: #000; overscroll-behavior: none; -webkit-ta
 @keyframes dfsSide { from { opacity: 0; transform: translateX(34px); } to { opacity: 1; transform: none; } }
 .dfs-q { height: 100%; overflow: auto; }
 @media (prefers-reduced-motion: reduce) { .dfs, .dfs *, .dfs-disc { animation: none !important; transition: none !important; } }
+
+/* Skeleton loaders */
+.sk { display: block; background: linear-gradient(90deg, color-mix(in srgb, var(--text) 7%, transparent) 25%, color-mix(in srgb, var(--text) 15%, transparent) 37%, color-mix(in srgb, var(--text) 7%, transparent) 63%); background-size: 400% 100%; animation: skShim 1.4s ease-in-out infinite; }
+@keyframes skShim { 0% { background-position: 100% 50%; } 100% { background-position: 0 50%; } }
+.sk-rail { display: flex; gap: 16px; overflow: hidden; padding: 0 0 6px; }
+.dh-songs-sk { display: grid; grid-template-columns: 1fr 1fr; column-gap: 24px; }
+@media (max-width: 1100px) { .dh-songs-sk { grid-template-columns: 1fr; } }
+@media (prefers-reduced-motion: reduce) { .sk { animation: none; } }
+
+/* Phone tab bar: icons instead of words */
+.play-root:not(.desk) .tabs-ios .tab-i svg { display: block !important; }
+.play-root:not(.desk) .tabs-ios .tab-i span { display: none !important; }
+.play-root:not(.desk) .tabs-ios .tab-i { height: 54px; display: grid; place-items: center; }
+.play-root:not(.desk) .tabs-ios .tab-i svg { transition: transform .2s ease; }
+.play-root:not(.desk) .tabs-ios .tab-i[aria-current="page"] svg { transform: scale(1.14); }
+.play-root:not(.desk) .tabs-ios > button { height: 54px; }
+
+.lyric-scroll::-webkit-scrollbar { display: none; }

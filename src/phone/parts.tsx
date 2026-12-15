@@ -295,7 +295,7 @@ export function StatusBar({ light }: { light?: boolean }) {
 }
 
 /** The web app adds a Radio tab to the phone bar; the marketing demo keeps its three. */
-export const tabOptions = { radio: false }
+export const tabOptions = { radio: false, output: true }
 export function TabBar() {
   const { a, r, screen, go, still } = usePhone()
   const tap = (s: typeof screen) => (still ? undefined : () => go(s))
@@ -328,7 +328,7 @@ export function TabBar() {
         {tabs.map(([id, icon, label]) => {
           const on = screen === id
           return (
-            <button key={id} className="pbtn tab-i" onClick={tap(id)} aria-current={on ? 'page' : undefined}
+            <button key={id} className="pbtn tab-i" aria-label={label} onClick={tap(id)} aria-current={on ? 'page' : undefined}
               style={{ background: on ? (r.dark ? 'rgba(255,255,255,.1)' : 'rgba(0,0,0,.06)') : 'transparent', color: on ? 'var(--accent)' : 'var(--text)' }}>
               <Icon name={icon} size={23} />
               <span style={{ fontSize: 10.5, fontWeight: 600 }}>{label}</span>
