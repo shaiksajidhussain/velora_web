@@ -9,7 +9,7 @@ export type ArtKind = 'sun' | 'waves' | 'blocks' | 'rings' | 'stripes' | 'orb' |
 export type Track = {
   id: string; title: string; artist: string; album: string; year: number; duration: number; kind: ArtKind; palette: Palette; explicit?: boolean
   root: number; bpm: number; minor: boolean
-  provider: 'youtube' | 'audius' | 'jamendo' | 'itunes' | 'local' | 'placeholder'; ref: string; art?: string; url?: string
+  provider: 'youtube' | 'audius' | 'jamendo' | 'audiomack' | 'itunes' | 'jiosaavn' | 'local' | 'placeholder'; ref: string; art?: string; url?: string; language?: string
 }
 export type Artist = { id: string; name: string; hue: number; listeners: string }
 export type Item = { id: string; title: string; subtitle: string; track: string; kind: 'album' | 'single' | 'playlist' | 'mix' | 'station' | 'artist'; label?: string; artist?: string }
@@ -41,17 +41,19 @@ const PLACEHOLDER: Track = { id: 'ph', title: 'Nothing playing', artist: 'VELORA
 export const TRACKS: Track[] = []
 export const trackById = (id: string): Track => registry.get(id) ?? PLACEHOLDER
 export const hasTrack = (id: string) => registry.has(id)
-export function upsert(m: Meta & { url?: string; explicit?: boolean }): Track {
+export function upsert(m: Meta & { url?: string; explicit?: boolean; language?: string }): Track {
   const prev = registry.get(m.id)
   const t: Track = { ...(prev ?? { palette: hashPalette(m.id), kind: KINDS[Math.abs(m.id.length * 7 + m.title.length) % KINDS.length], root: 60, bpm: 90, minor: false, year: 2026 }), id: m.id, title: m.title, artist: m.artist, album: m.album ?? '', duration: m.duration || prev?.duration || 0,
-    provider: m.provider, ref: m.ref, art: m.art ?? prev?.art, url: m.url ?? prev?.url, explicit: m.explicit } as Track
+    provider: m.provider, ref: m.ref, art: m.art ?? prev?.art, url: m.url ?? prev?.url, explicit: m.explicit, language: m.language ?? prev?.language } as Track
   if (!prev) TRACKS.push(t); else Object.assign(prev, t)
   const out = prev ?? t; registry.set(m.id, out)
-  if (m.provider !== 'local') remember({ id: m.id, provider: m.provider, ref: m.ref, title: m.title, artist: m.artist, art: m.art, duration: out.duration, album: m.album })
+  if (m.provider !== 'local') remember({ id: m.id, provider: m.provider, ref: m.ref, title: m.title, artist: m.artist, art: m.art, duration: out.duration, album: m.album, language: out.language } as any)
   if (out.art && !paletteDone.has(out.id)) extractPalette(out)
   return out
 }
-export function setDuration(id: string, d: number) { const t = registry.get(id); if (t && isFinite(d) && d > 0 && Math.abs(t.duration - d) > 1) { t.duration = d; bump() } }
+/** Length of the real recording, kept when a 30 s preview shortens the playable length (lyrics are matched on the real one). */
+const fullLen = new Map<string, number>()
+export function setDuration(id: string, d: number) { const t = registry.get(id); if (t && isFinite(d) && d > 0 && Math.abs(t.duration - d) > 1) { if (!fullLen.has(id)) fullLen.set(id, t.duration); t.duration = d; bump() } }
 
 // ----- the cover's own colours (adaptive artwork). Images that don't allow pixel reads keep the hashed palette.
 const paletteDone = new Set<string>()
@@ -94,7 +96,7 @@ export function fillSection(id: string, tracks: Track[], opts: { kind?: Item['ki
 export function fillArtists(tracks: Track[]) {
   const seen = new Map<string, Track>(); for (const t of tracks) { const n = t.artist.split(',')[0].trim(); if (n && !seen.has(n)) seen.set(n, t) }
   ARTISTS.length = 0; let i = 0
-  for (const [name, t] of seen) { ARTISTS.push({ id: 'a:' + name, name, hue: Math.abs([...name].reduce((h, c) => h * 31 + c.charCodeAt(0), 7)) % 360, listeners: t.provider === 'audius' ? 'On Audius' : 'On YouTube' }); if (++i >= 12) break }
+  for (const [name, t] of seen) { ARTISTS.push({ id: 'a:' + name, name, hue: Math.abs([...name].reduce((h, c) => h * 31 + c.charCodeAt(0), 7)) % 360, listeners: t.provider === 'audius' ? 'On Audius' : t.provider === 'jiosaavn' ? 'On JioSaavn' : 'On YouTube' }); if (++i >= 12) break }
   const s = HOME_FEED.find((x) => x.id === 'artists')!
   s.items = ARTISTS.map((a) => ({ id: a.id, title: a.name, subtitle: 'Artist', track: seen.get(a.name)!.id, kind: 'artist' as const, artist: a.id }))
   while (s.items.length && s.items.length < 6) s.items.push({ ...s.items[s.items.length % ARTISTS.length], id: 'dup' + s.items.length })
@@ -112,7 +114,7 @@ export const lyricsFor = (t: Track): Line[] => {
     lyr.set(t.id, 'loading')
     const q = new URLSearchParams({ track_name: clean(t.title), artist_name: clean(t.artist.split(',')[0]) })
     if (beEnabled) {   // the backend asks LRCLIB with the song's length too, so another recording's lyrics are never used
-      be<{ lyrics: { synced: Line[] } }>('/v1/lyrics?' + new URLSearchParams({ title: clean(t.title), artist: clean(t.artist.split(',')[0]), duration: String(Math.round(t.duration || 0)) })).then((j) => {
+      be<{ lyrics: { synced: Line[] } }>('/v1/lyrics?' + new URLSearchParams({ title: clean(t.title), artist: clean(t.artist.split(',')[0]), duration: String(Math.round(fullLen.get(t.id) ?? t.duration ?? 0)) })).then((j) => {
         if (j) { lyr.set(t.id, j.lyrics.synced); bump(); return }
         if (lastBeError()?.code === 'no-lyrics') { lyr.set(t.id, []); bump(); return }
         lrclibDirect(t, q)

@@ -78,7 +78,8 @@ export function ProgressBar({ options, color, track: trackColor, labelColor, com
             <span>{o.timeLabels === 'elapsedAndTotal' ? fmt(tr.duration) : '-' + fmt(tr.duration * (1 - f))}</span>
           </div>
         )
-        const ease = drag === null && !still ? 'width .25s linear, left .25s linear' : 'none'
+        // No width/left transition: the position updates 4x a second (sub-pixel steps), and animating layout properties forced a layout every frame.
+        const ease = 'none'
         let bar: ReactNode
         switch (o.style) {
           case 'classic':
@@ -266,7 +267,7 @@ export function MiniPlayer() {
       {s !== 'capsule' && (
         <WithPosition>{(pos, t) => <div style={{ position: 'absolute', left: s === 'edgeToEdge' ? 0 : 16, right: s === 'edgeToEdge' ? 0 : 16, bottom: 0, height: 2,
           background: 'color-mix(in srgb, currentColor 15%, transparent)' }}>
-          <div style={{ height: '100%', width: `${(pos / t.duration) * 100}%`, background: a.progress.accentHex ?? 'var(--accent)', transition: still ? 'none' : 'width .25s linear' }} />
+          <div style={{ height: '100%', width: `${(pos / t.duration) * 100}%`, background: a.progress.accentHex ?? 'var(--accent)' }} />
         </div>}</WithPosition>
       )}
     </div>
@@ -293,6 +294,8 @@ export function StatusBar({ light }: { light?: boolean }) {
   )
 }
 
+/** The web app adds a Radio tab to the phone bar; the marketing demo keeps its three. */
+export const tabOptions = { radio: false }
 export function TabBar() {
   const { a, r, screen, go, still } = usePhone()
   const tap = (s: typeof screen) => (still ? undefined : () => go(s))
@@ -316,7 +319,7 @@ export function TabBar() {
       </nav>
     )
   }
-  const tabs: [typeof screen, string, string][] = [['home', 'home', 'Home'], ['explore', 'explore', 'Explore'], ['library', 'library', 'Library']]
+  const tabs: [typeof screen, string, string][] = tabOptions.radio ? [['home', 'home', 'Home'], ['explore', 'explore', 'Explore'], ['radio', 'radio', 'Radio'], ['library', 'library', 'Library']] : [['home', 'home', 'Home'], ['explore', 'explore', 'Explore'], ['library', 'library', 'Library']]
   const glass: CSSProperties = { background: r.dark ? 'rgba(30,30,34,.62)' : 'rgba(255,255,255,.7)', backdropFilter: 'blur(24px) saturate(1.7)',
     border: `1px solid ${r.dark ? 'rgba(255,255,255,.12)' : 'rgba(0,0,0,.06)'}`, boxShadow: '0 10px 30px rgba(0,0,0,.22)' }
   return (
@@ -345,7 +348,7 @@ export function TabBar() {
 export function AppHeader({ onPalette }: { onPalette?: () => void }) {
   const { r, go, still } = usePhone()
   return (
-    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '4px 18px 0 16px' }}>
+    <div className="app-header" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '4px 18px 0 16px' }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 9 }}>
         <Eclipse size={30} />
         <span style={{ fontSize: 15, fontWeight: 600, letterSpacing: '0.55em', color: 'var(--text)' }}>VELORA</span>
@@ -369,5 +372,5 @@ export function ScreenTitle({ title, sub, serif }: { title: string; sub?: string
 }
 
 export function Row({ children, gap = 12, pad = 18, style }: { children: ReactNode; gap?: number; pad?: number; style?: CSSProperties }) {
-  return <div className="hscroll" style={{ display: 'flex', gap, padding: `0 ${pad}px`, overflowX: 'auto', scrollSnapType: 'x mandatory', ...style }}>{children}</div>
+  return <div className="hscroll" style={{ display: 'flex', gap, padding: `0 ${pad}px`, overflowX: 'auto', scrollSnapType: 'x mandatory', scrollPaddingInline: pad, ...style }}>{children}</div>
 }

@@ -9,6 +9,8 @@ import {
 } from './definitions'
 import { type RGB, fromHex, luminance, parseHex, rgba, scaled, toHex } from './color'
 import { trackById } from '../demo/content'
+import { isDarkArt, isGlow } from './backgroundsMore'
+const FORCES_DARK = (b: AppBackground) => isGlow(b) || isDarkArt(b)
 
 export type Platform = 'ios' | 'android'
 export type Scheme = 'dark' | 'light'
@@ -101,7 +103,7 @@ export function resolveTheme(a: Appearance, trackId: string): Resolved {
       canvas = fromHex(c); elevated = fromHex(e); accent = fromHex(ac); dark = s === 'dark'
     }
   }
-  if (a.background === 'pureBlack') dark = true // forcesDark
+  if (a.background === 'pureBlack' || FORCES_DARK(a.background)) dark = true // forcesDark
   const white = dark
   const text = st ? st.primaryText : white ? '#FFFFFF' : '#111114'
   const text2 = st ? st.secondaryText : white ? 'rgba(255,255,255,.62)' : 'rgba(17,17,20,.58)'

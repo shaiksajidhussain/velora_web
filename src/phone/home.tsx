@@ -1,6 +1,6 @@
 // The Home layouts (the twenty here, and the fourteen newer ones in homeMore.tsx) (HomeLayouts.swift, HomeLayoutsObjects.swift). Each draws the same feed in
 // its own structure: artwork sizes, hierarchy, type, section arrangement and density.
-import { type CSSProperties, type ReactNode } from 'react'
+import { type CSSProperties, type ReactNode, useRef, useState } from 'react'
 import { usePhone } from './context'
 import { Art, Row, ScreenTitle } from './parts'
 import { Icon } from './Icon'
@@ -9,6 +9,7 @@ import { HOME_FEED, trackById, type Item, type Section } from '../demo/content'
 import { playTrack } from '../engine/player'
 import type { HomeStyle } from '../engine/definitions'
 import { MORE_LAYOUTS } from './homeMore'
+import { CONCEPT_LAYOUTS } from './homeConcept'
 
 export const S = Object.fromEntries(HOME_FEED.map((s) => [s.id, s])) as Record<string, Section>
 
@@ -284,19 +285,34 @@ function ArtistFirst() {
 function Coverflow() {
   const tap = useTap()
   const stage = S.albums.items
-  const mid = 2
+  const [mid, setMid] = useState(Math.min(2, stage.length - 1))
+  const drag = useRef({ x: 0, from: 0, on: false, moved: false })
+  const clamp = (n: number) => Math.max(0, Math.min(stage.length - 1, n))
+  // Swipe or drag sideways to flip through the covers (one cover per ~60px); a tap on a side cover brings it to the middle, a tap on the middle one plays it.
+  const onDown = (e: React.PointerEvent) => { drag.current = { x: e.clientX, from: mid, on: true, moved: false } }
+  const onMove = (e: React.PointerEvent) => {
+    const d = drag.current; if (!d.on) return
+    const dx = e.clientX - d.x; if (Math.abs(dx) > 6) d.moved = true
+    if (d.moved) setMid(clamp(d.from - Math.round(dx / 60)))
+  }
+  const onUp = () => { drag.current.on = false }
+  const cur = stage[mid] ?? stage[0]
   return <>
     <Listen />
-    <div style={{ height: 260, position: 'relative', perspective: 700, marginTop: 14 }}>
+    <div onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp} onPointerLeave={onUp}
+      onWheel={(e) => { if (Math.abs(e.deltaX) > Math.abs(e.deltaY) && Math.abs(e.deltaX) > 8) setMid((m) => clamp(m + Math.sign(e.deltaX))) }}
+      style={{ height: 260, position: 'relative', perspective: 700, marginTop: 14, touchAction: 'pan-y', userSelect: 'none', cursor: 'grab' }}>
       {stage.map((it, i) => {
         const d = i - mid
-        return <button key={it.id} className="pbtn" onClick={tap(it)} style={{ position: 'absolute', left: '50%', top: 10, width: 200, height: 200, marginLeft: -100,
-          transform: d === 0 ? 'translateZ(40px)' : `translateX(${d * 92 + Math.sign(d) * 40}px) rotateY(${-Math.sign(d) * 55}deg) scale(.86)`, zIndex: 10 - Math.abs(d), transition: 'transform .4s' }}>
+        return <button key={it.id} className="pbtn" onClick={() => { if (drag.current.moved) return; if (d === 0) tap(it)?.(); else setMid(i) }}
+          style={{ position: 'absolute', left: '50%', top: 10, width: 200, height: 200, marginLeft: -100,
+            transform: d === 0 ? 'translateZ(40px)' : `translateX(${d * 92 + Math.sign(d) * 40}px) rotateY(${-Math.sign(d) * 55}deg) scale(.86)`, zIndex: 10 - Math.abs(d), transition: 'transform .4s',
+            opacity: Math.abs(d) > 3 ? 0 : 1, pointerEvents: Math.abs(d) > 3 ? 'none' : 'auto' }}>
           <Art src={itemArt(it)} radius={6} style={{ boxShadow: '0 20px 40px rgba(0,0,0,.45)', WebkitBoxReflect: 'below 2px linear-gradient(transparent 70%, rgba(255,255,255,.25))' } as CSSProperties} />
         </button>
       })}
     </div>
-    <div style={{ textAlign: 'center', marginTop: 4 }}><div style={{ ...T.title, fontSize: 17 }}>{stage[mid].title}</div><div style={T.sub}>{stage[mid].subtitle}</div></div>
+    <div style={{ textAlign: 'center', marginTop: 4 }}><div style={{ ...T.title, fontSize: 17 }}>{cur.title}</div><div style={T.sub}>{cur.subtitle}</div></div>
     {(['picks', 'recent', 'madeForYou', 'daily', 'artists'] as const).map((k) => <div key={k}><Head s={S[k]} eyebrow={false} style={{ paddingTop: 16 }} />
       <Row gap={10}>{S[k].items.map((it) => <Card key={it.id} it={it} w={k === 'artists' ? 80 : 112} radius={8} round={k === 'artists'} center={k === 'artists'} />)}</Row></div>)}
   </>
@@ -566,6 +582,6 @@ export const HOME_LAYOUTS: Record<HomeStyle, () => ReactNode> = {
   coverStories: CoverStories, compactDaily: CompactDaily, modularBento: ModularBento, artistFirst: ArtistFirst, coverflow: Coverflow,
   galleryWall: GalleryWall, recordCrate: RecordCrate, cardDeck: CardDeck, polaroidWall: PolaroidWall, radioDial: RadioDial,
   timeline: Timeline, mixtape: Mixtape, filmStrip: FilmStrip, bookshelf: Bookshelf, ticketStubs: TicketStubs,
-  ...MORE_LAYOUTS,
+  ...MORE_LAYOUTS, ...CONCEPT_LAYOUTS,
 }
 

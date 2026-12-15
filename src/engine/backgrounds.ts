@@ -4,6 +4,7 @@ import type { AppBackground } from './definitions'
 import { SOFT_COLORS } from './definitions'
 import { type RGB, fromHex, hueShift, parseHex, rgba, scaled } from './color'
 import { trackById } from '../demo/content'
+import { DARK_ART, GLOW_HEX, backgroundSize, cornerGlow, darkArt, isDarkArt, isGlow } from './backgroundsMore'
 
 const W = 390, H = 844
 const cache = new Map<string, string>()
@@ -60,6 +61,8 @@ function liquid(tint: RGB, dark: boolean) {
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice"><defs>${defs}<filter id="b" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="28"/></filter></defs><g filter="url(#b)">${shapes}</g></svg>`
 }
 
+const parseHexNum = (h: string): number | undefined => { const m = /^#?([0-9a-f]{6})/i.exec(h.trim()); return m ? parseInt(m[1], 16) : undefined }
+
 export type BackgroundLayer = { image: string; opacity: number; filter: string; base: string }
 
 /**
@@ -70,6 +73,16 @@ export function backgroundLayer(bg: AppBackground, accent: RGB, canvas: string, 
   brightness: number, trackId: string): BackgroundLayer | null {
   if (bg === 'themeCanvas') return null
   if (bg === 'pureBlack') return { image: 'none', opacity: 1, filter: 'none', base: '#000' }
+  // The glows sit on black and the dark pictures on their own base colour: both pin the app dark and take the slider as 0.25 + 0.75 × intensity.
+  if (isGlow(bg) || isDarkArt(bg)) {
+    const key = ['m', bg, bg === 'artworkGlow' ? trackId : '', backgroundSize()].join('|')
+    let image = cache.get(key)
+    if (!image) {
+      const hex = bg === 'artworkGlow' ? parseHexNum(trackById(trackId).palette.accent) : GLOW_HEX[bg]
+      image = url(hex !== undefined ? cornerGlow(hex) : darkArt(bg)); cache.set(key, image)
+    }
+    return { image, opacity: 0.25 + 0.75 * intensity, filter: 'none', base: isGlow(bg) ? '#000' : rgba(fromHex(DARK_ART[bg]![0])) }
+  }
   const layerOpacity = (() => {
     const i = bg === 'liquid' || bg === 'artworkLiquid' ? 0.06 + 0.94 * intensity : 0.25 + 0.75 * intensity
     return dark ? i : i * 0.55

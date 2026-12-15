@@ -2,7 +2,7 @@
 import { useSyncExternalStore } from 'react'
 
 const K = 'velora.play.'
-export type Meta = { id: string; provider: 'youtube' | 'audius' | 'jamendo' | 'itunes' | 'local'; ref: string; title: string; artist: string; art?: string; duration: number; album?: string }
+export type Meta = { id: string; provider: 'youtube' | 'audius' | 'jamendo' | 'audiomack' | 'itunes' | 'jiosaavn' | 'local'; ref: string; title: string; artist: string; art?: string; duration: number; album?: string; language?: string }
 export type Playlist = { id: string; name: string; ids: string[]; created: number }
 export type HistoryEntry = { id: string; at: number }
 type Data = {

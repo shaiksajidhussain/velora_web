@@ -29,7 +29,7 @@ function TopBar({ label = 'Playing from Album', light = true }: { label?: string
 }
 
 function Titles({ tr, ink = '#fff', size = 22, center, like = true }: { tr: Track; ink?: string; size?: number; center?: boolean; like?: boolean }) {
-  return <div style={{ display: 'flex', alignItems: 'center', gap: 10, color: ink, justifyContent: center ? 'center' : undefined, textAlign: center ? 'center' : undefined }}>
+  return <div data-np-titles style={{ display: 'flex', alignItems: 'center', gap: 10, color: ink, justifyContent: center ? 'center' : undefined, textAlign: center ? 'center' : undefined }}>
     <div style={{ flex: center ? undefined : 1, minWidth: 0 }}>
       <div className="ell" style={{ fontSize: size, fontWeight: 700, letterSpacing: -0.3 }}>{tr.title}{tr.explicit && <Explicit />}</div>
       <div className="ell" style={{ fontSize: size * 0.72, opacity: 0.65, marginTop: 1 }}>{tr.artist}</div>

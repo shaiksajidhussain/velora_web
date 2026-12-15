@@ -6,7 +6,7 @@ import { resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { handlePlay } from './server/play/official.ts'
 
-const SWAP: Record<string, string> = { 'src/demo/content': 'src/play/content.ts', 'src/demo/artwork': 'src/play/artwork.ts', 'src/engine/player': 'src/play/player.ts', 'src/App': 'src/play/appStub.ts' }
+const SWAP: Record<string, string> = { 'src/demo/content': 'src/play/content.ts', 'src/demo/artwork': 'src/play/artwork.ts', 'src/engine/player': 'src/play/player.ts', 'src/App': 'src/play/appStub.ts', 'src/phone/stats': 'src/play/stats.ts' }
 function swap(): Plugin {
   return {
     name: 'play-swap', enforce: 'pre',

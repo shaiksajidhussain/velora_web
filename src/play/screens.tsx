@@ -7,6 +7,8 @@ import { Icon } from '../phone/Icon'
 import { cover, itemArt, portrait } from './artwork'
 import { ARTISTS, HOME_FEED, fmt, itemFor, lyricsState, trackById, upsert, type Item, type Track } from './content'
 import { enqueue, playList, playTrack, usePlayer, setShuffle, cycleRepeat, setVolume, toggleLike } from './player'
+import { setPrefs, usePrefs, capabilities } from './engine'
+import { useLayout } from './desktop'
 import { searchAll, useQuota, regionOptions, setRegion, clearSearchCache, type SearchResult } from './data'
 import { addToPlaylist, clearHistory, createPlaylist, deletePlaylist, exportData, importData, removeFromPlaylist, renamePlaylist, storageUsage, useStore, get as store, update } from './store'
 import { setNav, toast, useNav, type Detail as DetailT } from './ui'
@@ -24,12 +26,13 @@ export function SongRow({ id, n, ids, i }: { id: string; n?: number; ids?: strin
   const t = trackById(id)
   const fav = usePlayer((s) => s.liked.includes(id))
   const bad = usePlayer((s) => s.bad.includes(id))
+  const good = usePlayer((s) => s.good.includes(id))
   return <div style={{ display: 'flex', alignItems: 'center', gap: 4, padding: '0 6px 0 0', opacity: bad ? 0.55 : 1 }}>
     <button className="pbtn" onClick={() => (ids ? playList(ids, i ?? 0) : playTrack(id))} style={{ display: 'flex', alignItems: 'center', gap: 12, flex: 1, minWidth: 0, padding: '7px 8px 7px 18px', textAlign: 'left' }}>
       {n !== undefined && <span style={{ width: 18, fontSize: 13, color: 'var(--text3)', textAlign: 'right', fontVariantNumeric: 'tabular-nums' }}>{n}</span>}
       <Art src={cover(id)} size={46} radius={7} />
       <div style={{ flex: 1, minWidth: 0 }}><div className="ell" style={ttl}>{t.title}</div>
-        <div className="ell" style={sub}>{t.artist}{t.duration ? ` · ${fmt(t.duration)}` : ''}{t.provider === 'audius' ? ' · Audius' : t.provider === 'jamendo' ? ' · Jamendo' : t.provider === 'itunes' ? ' · 30 s preview' : ''}{bad ? ' · Unavailable here' : ''}</div></div>
+        <div className="ell" style={sub}>{t.artist}{t.duration ? ` · ${fmt(t.duration)}` : ''}{t.provider === 'audius' || t.provider === 'jamendo' || t.provider === 'local' ? ' · Full length' : t.provider === 'youtube' ? ' · Full length' : good ? ' · Full length' : bad ? ' · Full length unavailable' : t.provider === 'jiosaavn' ? ' · Checking full length on play' : ''}</div></div>
     </button>
     {fav && <Icon name="heart" size={14} color="var(--accent)" />}
     <button className="pbtn" aria-label="More" onClick={() => setNav({ menu: id })} style={{ width: 40, height: 40, color: 'var(--text3)' }}><Icon name="more" size={18} /></button>
@@ -55,7 +58,7 @@ export function SearchPage() {
   const nav = useNav()
   const { go } = usePhone()
   const [q, setQ] = useState(nav.seed || '')
-  const [filter, setFilter] = useState<'all' | 'youtube' | 'audius' | 'previews'>('all')
+  const [filter] = useState<'all' | 'youtube' | 'audius' | 'jiosaavn'>('all')
   const [res, setRes] = useState<SearchResult | null>(null)
   const [busy, setBusy] = useState(false)
   const quota = useQuota()
@@ -66,11 +69,11 @@ export function SearchPage() {
     setBusy(true); const my = ++seq.current
     const t = setTimeout(async () => {                       // debounce: one request after typing pauses
       const r = await searchAll(query, filter); if (my !== seq.current) return
-      setRes(r); setBusy(false); if (r.youtube.length + r.audius.length + r.previews.length) pushRecent(query)
+      setRes(r); setBusy(false); if (r.youtube.length + r.audius.length + r.jiosaavn.length) pushRecent(query)
     }, 600)
     return () => clearTimeout(t)
   }, [q, filter])
-  const list = useMemo(() => [...(res?.youtube ?? []), ...(res?.audius ?? []), ...(res?.previews ?? [])], [res])
+  const list = useMemo(() => [...(res?.jiosaavn ?? []), ...(res?.youtube ?? []), ...(res?.audius ?? [])], [res])
   const ids = list.map((t) => t.id)
   return <>
     <div style={{ padding: '14px 18px 4px', fontSize: 17, fontWeight: 700, color: 'var(--text)', textAlign: 'center' }}>Search</div>
@@ -82,9 +85,6 @@ export function SearchPage() {
       </label>
       {q && <button className="pbtn" onClick={() => setQ('')} style={{ color: 'var(--accent)', fontSize: 15 }}>Clear</button>}
     </div>
-    <div style={{ display: 'flex', gap: 8, padding: '4px 18px 8px' }}>
-      {(['all', 'youtube', 'audius', 'previews'] as const).map((f) => <Pill key={f} on={filter === f} onClick={() => setFilter(f)}>{f === 'all' ? 'All' : f === 'youtube' ? 'YouTube' : f === 'audius' ? 'Audius' : 'Previews'}</Pill>)}
-    </div>
     {q.trim().length < 2 ? <>
       {recentSearches().length > 0 && <><div style={h2}>Recent searches</div><div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, padding: '0 18px' }}>
         {recentSearches().map((s) => <Pill key={s} onClick={() => setQ(s)}>{s}</Pill>)}</div></>}
@@ -93,17 +93,12 @@ export function SearchPage() {
         {['Telugu hits', 'Tamil melodies', 'Hindi romantic', 'Korean ballads', 'Lo-fi beats', 'Acoustic covers', 'Classical piano', 'Indie electronic'].map((s) => <Pill key={s} onClick={() => setQ(s)}>{s}</Pill>)}</div>
     </> : <>
       {busy && !res && <Empty>Searching…</Empty>}
-      {quota.exhausted && (filter === 'all' || filter === 'youtube') && <Empty>YouTube search has reached today’s limit. It resets at midnight Pacific time; Audius and your saved music still work.</Empty>}
-      {res?.ytError === 'not-configured' && (filter === 'all' || filter === 'youtube') && <Empty>YouTube search isn’t switched on in this build. Audius results are shown.</Empty>}
+      {res && res.jiosaavn.length > 0 && <>
+        {res.jiosaavn.map((t, i) => <SongRow key={t.id} id={t.id} ids={ids} i={i} />)}</>}
       {res && (res.youtube.length ? <>
-        <div style={{ padding: '10px 18px 4px', fontSize: 13, fontWeight: 700, color: 'var(--text2)', textTransform: 'uppercase', letterSpacing: 1 }}>YouTube</div>
-        {res.youtube.map((t, i) => <SongRow key={t.id} id={t.id} ids={ids} i={i} />)}</> : null)}
+        {res.youtube.map((t, i) => <SongRow key={t.id} id={t.id} ids={ids} i={res.jiosaavn.length + i} />)}</> : null)}
       {res && res.audius.length > 0 && <>
-        <div style={{ padding: '14px 18px 4px', fontSize: 13, fontWeight: 700, color: 'var(--text2)', textTransform: 'uppercase', letterSpacing: 1 }}>Audius</div>
-        {res.audius.map((t, i) => <SongRow key={t.id} id={t.id} ids={ids} i={res.youtube.length + i} />)}</>}
-      {res && res.previews.length > 0 && <>
-        <div style={{ padding: '14px 18px 4px', fontSize: 13, fontWeight: 700, color: 'var(--text2)', textTransform: 'uppercase', letterSpacing: 1 }}>30-second previews</div>
-        {res.previews.map((t, i) => <SongRow key={t.id} id={t.id} ids={ids} i={res.youtube.length + res.audius.length + i} />)}</>}
+        {res.audius.map((t, i) => <SongRow key={t.id} id={t.id} ids={ids} i={res.youtube.length + res.jiosaavn.length + i} />)}</>}
       {res && !list.length && !busy && !quota.exhausted && <Empty>No results for “{q}”.</Empty>}
     </>}
     <button style={{ display: 'none' }} onClick={() => go('home')} />
@@ -129,12 +124,42 @@ export function Explore() {
     {picks.length ? picks.slice(0, 10).map((it, i) => <SongRow key={it.id} id={it.track} n={i + 1} ids={picks.map((x) => x.track)} i={i} />) : <Empty>Loading the charts…</Empty>}
   </>
 }
+
+// Station artwork: the cover of the first JioSaavn match for the station name (metadata only, never YouTube, so no quota is spent).
+// Fetched when a card scrolls into view and remembered on this device.
+const stationArt = new Map<string, string>(); const stationKey = 'velora.play.radioArt'
+try { for (const [k, v] of Object.entries(JSON.parse(localStorage.getItem(stationKey) || '{}'))) stationArt.set(k, v as string) } catch { /* none saved */ }
+const hue = (n: string) => { let h = 0; for (const c of n) h = (h * 31 + c.charCodeAt(0)) % 360; return h }
+function StationCard({ name, onOpen }: { name: string; onOpen: () => void }) {
+  const ref = useRef<HTMLButtonElement>(null)
+  const [img, setImg] = useState(stationArt.get(name) ?? '')
+  const h = hue(name)
+  useEffect(() => {
+    if (img || !ref.current) return
+    let live = true
+    const io = new IntersectionObserver((e) => {
+      if (!e[0].isIntersecting) return; io.disconnect()
+      searchAll(name, 'jiosaavn').then((r) => { const t = r.jiosaavn[0]; if (!live || !t) return; const u = cover(t.id); stationArt.set(name, u); try { localStorage.setItem(stationKey, JSON.stringify(Object.fromEntries(stationArt))) } catch { /* full */ } setImg(u) }).catch(() => {})
+    }, { rootMargin: '200px' })
+    io.observe(ref.current); return () => { live = false; io.disconnect() }
+  }, [img, name])
+  return <button ref={ref} className="pbtn" onClick={onOpen} aria-label={`${name} radio`}
+    style={{ position: 'relative', aspectRatio: '1', borderRadius: 16, overflow: 'hidden', textAlign: 'left', color: '#fff', display: 'block', padding: 0,
+      background: `radial-gradient(120% 90% at 20% 0%, hsl(${h} 75% 55%), hsl(${(h + 50) % 360} 70% 28%) 60%, hsl(${(h + 90) % 360} 60% 14%))`, boxShadow: '0 8px 22px #0005' }}>
+    {img && <img src={img} alt="" loading="lazy" draggable={false} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }} />}
+    <span style={{ position: 'absolute', inset: 0, background: 'linear-gradient(to top, rgba(0,0,0,.78), rgba(0,0,0,0) 55%)' }} />
+    <span style={{ position: 'absolute', top: 10, left: 10, width: 28, height: 28, borderRadius: 99, display: 'grid', placeItems: 'center', background: 'rgba(0,0,0,.4)', backdropFilter: 'blur(8px)' }}><Icon name="radio" size={15} /></span>
+    <span style={{ position: 'absolute', left: 12, right: 12, bottom: 11 }}><span style={{ display: 'block', fontSize: 10.5, letterSpacing: 1.2, textTransform: 'uppercase', opacity: 0.8 }}>Radio</span><span style={{ display: 'block', fontSize: 16, fontWeight: 800, lineHeight: 1.15 }}>{name}</span></span>
+  </button>
+}
+const STATIONS = ['Telugu hits', 'Tamil melodies', 'Hindi romantic', 'Malayalam melodies', 'Kannada hits', 'Punjabi beats', 'Bengali classics', 'Marathi hits', 'Bollywood 90s', 'Retro Telugu', 'Devotional bhajans', 'Ghazals', 'Sufi', 'Indie India', 'Lo-fi beats', 'Acoustic covers', 'Workout energy', 'Road trip', 'Chill vibes', 'Party anthems', 'Sleep & calm', 'Focus & study', 'Hip-hop', 'Pop hits', 'Rock classics', 'Jazz evenings', 'EDM drops', 'K-pop']
 export function Radio() {
   const gs = useGoSearch()
   return <>
     <ScreenTitle title="Radio" sub="Endless listening from a starting point" />
-    {['Telugu hits', 'Tamil melodies', 'Hindi romantic', 'Lo-fi beats', 'Acoustic covers'].map((s) => <button key={s} className="pbtn" onClick={() => gs(s)} style={{ display: 'flex', gap: 14, alignItems: 'center', margin: '10px 18px 0', padding: 14, borderRadius: 18, background: 'var(--card)', width: 'calc(100% - 36px)', textAlign: 'left', color: 'var(--text)' }}>
-      <span style={{ width: 40, height: 40, borderRadius: 99, display: 'grid', placeItems: 'center', background: 'var(--accent)', color: 'var(--canvas)' }}><Icon name="radio" size={20} /></span><span style={{ fontWeight: 600 }}>{s}</span></button>)}
+    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(150px, 1fr))', gap: 14, padding: '10px 18px 24px' }}>
+      {STATIONS.map((n) => <StationCard key={n} name={n} onOpen={() => gs(n)} />)}
+    </div>
   </>
 }
 
@@ -204,6 +229,7 @@ export function LibraryPage() {
   const playlists = useStore((d) => d.playlists)
   const favs = useStore((d) => d.favourites)
   const hist = useStore((d) => d.history)
+  const layout = useLayout()
   const [tab, setTab] = useState<'Playlists' | 'Liked' | 'Recent'>('Playlists')
   const recentIds = useMemo(() => hist.map((h) => h.id).filter((x, i, l) => l.indexOf(x) === i).slice(0, 60), [hist])
   const [name, setName] = useState('')
@@ -224,7 +250,7 @@ export function LibraryPage() {
         {p.ids[0] ? <Art src={cover(p.ids[0])} size={52} radius={8} /> : <span style={{ width: 52, height: 52, borderRadius: 8, background: 'var(--card)', display: 'grid', placeItems: 'center' }}><Icon name="library" size={22} /></span>}
         <div><div style={ttl}>{p.name}</div><div style={sub}>{p.ids.length} songs</div></div></button>)}
       {!playlists.length && <Empty>Create a playlist, then add songs from any song’s ⋯ menu.</Empty>}
-    </> : items.length ? <LibraryStyled style={a.library as LibraryAppearance} items={items} />
+    </> : items.length ? <LibraryStyled style={(layout === 'phone' ? a.library : 'index') as LibraryAppearance} items={items} />
       : <Empty>{tab === 'Liked' ? 'Songs you like appear here.' : 'Songs you play appear here.'}</Empty>}
   </>
 }
@@ -240,7 +266,7 @@ export function Detail({ d }: { d: NonNullable<DetailT> }) {
   useEffect(() => {
     if (d.kind !== 'artist') return
     let live = true; setArtistRes(null)
-    searchAll(d.id).then((r) => { if (live) setArtistRes([...r.youtube, ...r.audius, ...r.previews].filter((t) => t.artist.toLowerCase().includes(d.id.toLowerCase().slice(0, 6)) || true)) })
+    searchAll(d.id).then((r) => { if (live) setArtistRes([...r.youtube, ...r.audius].filter((t) => t.artist.toLowerCase().includes(d.id.toLowerCase().slice(0, 6)) || true)) })
     return () => { live = false }
   }, [d.kind, d.id])
   const ids = d.kind === 'liked' ? favs : d.kind === 'history' ? hist.map((h) => h.id).filter((x, i, l) => l.indexOf(x) === i) : d.kind === 'playlist' ? pl?.ids ?? [] : (artistRes ?? []).map((t) => t.id)
@@ -306,6 +332,7 @@ export function SettingsPage() {
   const s = useStore((d) => d.settings)
   const q = useQuota()
   const shuffle = usePlayer((p) => p.shuffle), repeat = usePlayer((p) => p.repeat), volume = usePlayer((p) => p.volume)
+  const ep = usePrefs(); const cap = capabilities()
   const file = useRef<HTMLInputElement>(null)
   const name = <K extends string>(list: { id: K; title: string }[], k: K) => list.find((x) => x.id === k)?.title ?? k
   const [usage, setUsage] = useState(0); useEffect(() => { setUsage(storageUsage()) }, [])
@@ -326,6 +353,16 @@ export function SettingsPage() {
       <Line label="Shuffle"><input type="checkbox" className="switch" checked={shuffle} onChange={(e) => setShuffle(e.target.checked)} /></Line>
       <Line label="Repeat" value={repeat === 'off' ? 'Off' : repeat === 'all' ? 'All' : 'One'} onClick={cycleRepeat} />
       <Line label="Volume (audio sources)"><input type="range" min={0} max={1} step={0.05} value={volume} onChange={(e) => setVolume(+e.target.value)} /></Line>
+      <Line label="Enhanced audio" value={cap.webAudio ? (ep.enhanced ? 'On: crossfade and equaliser' : 'Off: best for the lock screen') : 'Not supported here'}><input type="checkbox" className="switch" checked={ep.enhanced} disabled={!cap.webAudio} onChange={(e) => setPrefs({ enhanced: e.target.checked })} /></Line>
+      <Line label="Crossfade" value={ep.crossfade ? `${ep.crossfade} s` : 'Off'}><input type="range" min={0} max={12} step={1} value={ep.crossfade} disabled={!cap.webAudio || (!ep.enhanced && !cap.elementVolume)} onChange={(e) => setPrefs({ crossfade: +e.target.value })} /></Line>
+      <Line label="Equaliser"><select value={ep.eq} disabled={!ep.enhanced} onChange={(e) => setPrefs({ eq: e.target.value as any })} style={{ background: 'var(--elevated)', color: 'var(--text)', border: '1px solid var(--hairline)', borderRadius: 8, padding: 6, fontSize: 14 }}>
+        {[['off', 'Off'], ['bass', 'Bass boost'], ['vocal', 'Vocal'], ['treble', 'Treble boost'], ['flat-boost', 'Loudness']].map(([k, n]) => <option key={k} value={k}>{n}</option>)}</select></Line>
+      <Line label="Full-length fallback" value="Exact match in YouTube’s visible player" />
+    </Section>
+    <Section title="Music providers">
+      <Line label="Indian catalogue" value="JioSaavn · managed by VELORA" />
+      <Line label="Discovery fallback" value="YouTube Music · managed by VELORA" />
+      <div style={{ padding: '2px 18px 10px', fontSize: 12, lineHeight: 1.4, color: 'var(--text3)' }}>No provider setup is required. JioSaavn supplies catalogue details; playback uses permitted exact-recording audio when available, otherwise YouTube’s visible player. Audiomack is currently disabled.</div>
     </Section>
     <Section title="Music">
       <Line label="Region for charts and search"><select value={s.region} onChange={(e) => setRegion(e.target.value)} style={{ background: 'var(--elevated)', color: 'var(--text)', border: '1px solid var(--hairline)', borderRadius: 8, padding: 6, fontSize: 14 }}>
@@ -342,7 +379,7 @@ export function SettingsPage() {
     </Section>
     <Section title="About">
       <Line label="VELORA Web" value="Preview" />
-      <Line label="Playback" value="YouTube’s own player · Audius" />
+      <Line label="Playback" value="VELORA audio engine · exact-recording sources" />
       <Line label="Not available on web" value="Jam, downloads, background YouTube" />
     </Section>
     <div style={{ ...sub, padding: '14px 30px 0', lineHeight: 1.5 }}>YouTube songs play in YouTube’s official player, which must stay visible and stops when the screen locks. Audius songs play in VELORA’s own player and keep going with the screen off.</div>
@@ -376,7 +413,7 @@ export function TrackMenu({ id }: { id: string }) {
 
 export function AppearanceOverlay() {
   return <div className="play-overlay"><div className="close"><button className="play-pill on" onClick={() => setNav({ overlay: null })}>Done</button></div>
-    <div style={{ padding: '0 10px 40px' }}><AppearancePanel /></div></div>
+    <div style={{ padding: '0 10px 40px' }}><AppearancePanel hide={['Packs']} /></div></div>
 }
 export function StudioOverlay() {
   return <div className="play-overlay"><div className="close"><button className="play-pill on" onClick={() => setNav({ overlay: null })}>Done</button></div>

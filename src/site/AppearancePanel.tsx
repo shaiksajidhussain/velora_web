@@ -45,14 +45,14 @@ export function PackCard({ id, active, onPick, rich }: { id: PackId; active: boo
   </button>
 }
 
-export function AppearancePanel({ tab: initial = 'Packs', onTab }: { tab?: Tab; onTab?: (t: Tab) => void }) {
-  const [tab, setTab] = useState<Tab>(initial)
+export function AppearancePanel({ tab: initial = 'Packs', onTab, hide = [] }: { tab?: Tab; onTab?: (t: Tab) => void; hide?: Tab[] }) {
+  const [tab, setTab] = useState<Tab>(hide.includes(initial) ? TABS.find((t) => !hide.includes(t))! : initial)
   const a = useAppearance()
   const pick = (t: Tab) => { setTab(t); onTab?.(t) }
   const tw = 128
   return <div className="panel" style={{ minWidth: 0 }}>
     <div className="tabs" role="tablist" aria-label="Appearance">
-      {TABS.map((t) => <button key={t} role="tab" aria-selected={t === tab} onClick={() => pick(t)}>{t}</button>)}
+      {TABS.filter((t) => !hide.includes(t)).map((t) => <button key={t} role="tab" aria-selected={t === tab} onClick={() => pick(t)}>{t}</button>)}
     </div>
     <div style={{ padding: '4px 18px 22px' }} role="tabpanel" aria-label={tab}>
       {tab === 'Packs' && <Section title="Experience Packs" note={a.pack ? `${PACKS.find((p) => p.id === a.pack)!.title} applied` : 'Customised'}>

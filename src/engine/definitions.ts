@@ -59,8 +59,19 @@ export type HomeStyle =
   | 'editorialStudio' | 'coverStories' | 'modularBento' | 'artistFirst' | 'galleryWall' | 'recordCrate'
   | 'cardDeck' | 'timeline' | 'mixtape' | 'filmStrip' | 'bookshelf' | 'spotlight'
   | 'chapters' | 'typeset' | 'glassGallery' | 'signature'
+  | 'monthlyPulse' | 'soundIndex' | 'glassConsole' | 'hello' | 'softPress' | 'afterglow' | 'offset' | 'daylight' | 'orbit' | 'strata'
 
 export const HOME_STYLES: Option<HomeStyle>[] = opts([
+  ['monthlyPulse', 'Monthly Pulse', "Your month in a sentence, then your top artists and songs, ranked."],
+  ['soundIndex', 'Sound Index', "A huge SOUNDS masthead on an orange glow; shelves as three wide rows under tracked headings."],
+  ['glassConsole', 'Glass Console', "A glass control panel: a big play key ringed by like, next, shuffle and previous, with shortcuts below."],
+  ['hello', 'Hello', "A warm greeting, then swipeable feature cards and rows with round play buttons."],
+  ['softPress', 'Soft Press', "Soft, raised and pressed surfaces: a round cover set into a dish, with chunky keys."],
+  ['afterglow', 'Afterglow', "One cover large with its own colour glowing around it, five small covers below."],
+  ['offset', 'Offset', "Listen slowly: covers in an offset grid, large and small, dropped below the line."],
+  ['daylight', 'Daylight', "A sky that follows the hour, a part-of-day headline and swipeable cards on soft pills."],
+  ['orbit', 'Orbit', "Your artists as circles in orbit: the bigger the circle, the more minutes this month."],
+  ['strata', 'Strata', "Every shelf a sheet laid over the one above it, in shades of green."],
   ['coverflow', 'Coverflow', 'A swipeable cover stage with depth while you swipe, then compact shelves.'],
   ['radioDial', 'Radio Dial', 'A tuning scale with the cover under the needle large, then numbered presets.'],
   ['polaroidWall', 'Polaroid Wall', 'Instant photos pinned at a slight tilt, captioned by hand in the white strip.'],
@@ -147,7 +158,36 @@ export const LIBRARY_STYLES: Option<LibraryAppearance>[] = opts([
 export type AppBackground =
   | 'themeCanvas' | 'pureBlack' | 'silk' | 'liquidMetal' | 'liquid'
   | 'softBlush' | 'softLavender' | 'softMint' | 'softSky' | 'artworkAdaptive' | 'artworkSilk' | 'artworkLiquid'
+  | 'crimsonGlow' | 'violetGlow' | 'oceanGlow' | 'emeraldGlow' | 'amberGlow' | 'artworkGlow'
+  | 'violetHaze' | 'twilightBlur' | 'liquidViolet' | 'liquidOcean' | 'liquidSunset' | 'midnight' | 'deepPurple' | 'sunset' | 'forest'
+  | 'starfield' | 'waves' | 'grain' | 'bokeh' | 'contour' | 'retroGrid' | 'vinylRings' | 'constellation' | 'sakura' | 'honeycomb' | 'rain'
 export const BACKGROUNDS: Option<AppBackground>[] = opts([
+  ['crimsonGlow', 'Crimson Glow', 'Red light from the top and bottom right, on black.'],
+  ['violetGlow', 'Violet Glow', 'Violet light from the top and bottom right, on black.'],
+  ['oceanGlow', 'Ocean Glow', 'Blue light from the top and bottom right, on black.'],
+  ['emeraldGlow', 'Emerald Glow', 'Green light from the top and bottom right, on black.'],
+  ['amberGlow', 'Amber Glow', 'Warm gold light from the top and bottom right, on black.'],
+  ['artworkGlow', 'Artwork Glow', "The same two lights in the playing cover's colour."],
+  ['violetHaze', 'Violet Haze', 'Frosted violet, blue and rose, softly blurred.'],
+  ['twilightBlur', 'Twilight Blur', 'A blur of periwinkle and plum, like evening light.'],
+  ['liquidViolet', 'Liquid Violet', 'Wet violet glass, pooling on deep purple.'],
+  ['liquidOcean', 'Liquid Ocean', 'Wet blue and teal glass on deep water.'],
+  ['liquidSunset', 'Liquid Sunset', 'Molten orange and pink glass.'],
+  ['midnight', 'Midnight', 'Deep navy falling to black.'],
+  ['deepPurple', 'Deep Purple', 'Rich purple with a violet glow.'],
+  ['sunset', 'Sunset', 'Plum into ember, the last of the light.'],
+  ['forest', 'Forest', 'Dark green with a soft glow.'],
+  ['starfield', 'Stars', 'A still night sky.'],
+  ['waves', 'Waves', 'Layered waves of blue and violet.'],
+  ['grain', 'Grain', 'A dusky gradient with a film grain.'],
+  ['bokeh', 'Bokeh', 'Soft circles of out-of-focus light.'],
+  ['contour', 'Contour Lines', 'Fine map lines drifting across teal dark.'],
+  ['retroGrid', 'Retro Grid', 'An eighties sunset over a neon grid.'],
+  ['vinylRings', 'Vinyl Rings', 'The grooves of a record, catching the light.'],
+  ['constellation', 'Constellation', 'Stars joined by faint lines.'],
+  ['sakura', 'Sakura', 'Cherry petals falling through plum dusk.'],
+  ['honeycomb', 'Honeycomb', 'A quiet lattice of amber hexagons.'],
+  ['rain', 'Rain', 'Streaks of rain on a blue night.'],
   ['themeCanvas', 'Theme Default', "Your theme's own canvas."],
   ['pureBlack', 'Pure OLED Black', 'True black everywhere. Lightest on OLED and battery.'],
   ['silk', 'Silk', 'Soft satin folds in your accent, held still.'],

@@ -36,9 +36,9 @@ async function ytApi(path: string, key: string): Promise<{ items: YtItem[]; erro
     } catch { return { items: fromCache<YtItem[]>(key, true) ?? [], error: 'offline' } }
   })
 }
-export type SearchResult = { youtube: Track[]; audius: Track[]; previews: Track[]; ytError?: string }
+export type SearchResult = { youtube: Track[]; audius: Track[]; previews: Track[]; jiosaavn: Track[]; ytError?: string }
 // YouTube Music results play in the same visible YouTube player as official-API results, so both become one `youtube` track.
-const fromBe = (x: BeTrack): Track => upsert({ id: x.provider === 'ytmusic' ? 'yt:' + x.ref : x.id, provider: (x.provider === 'ytmusic' ? 'youtube' : x.provider) as any, ref: x.ref, title: x.title, artist: x.artist, art: x.art, duration: x.duration, album: x.album, explicit: x.explicit })
+const fromBe = (x: BeTrack): Track => upsert({ id: x.provider === 'ytmusic' ? 'yt:' + x.ref : x.id, provider: (x.provider === 'ytmusic' ? 'youtube' : x.provider) as any, ref: x.ref, title: x.title, artist: x.artist, art: x.art, duration: x.duration, album: x.album, explicit: x.explicit, language: x.language })
 /** YouTube is only "not configured" when the backend says so; the quota flag is set from the same answer. */
 async function beYoutubeState(): Promise<string | undefined> {
   const ps = await beProviders(); const y = ps?.filter((p) => p.id === 'youtube' || p.id === 'ytmusic'); const on = y?.some((p) => p.configured)
@@ -46,26 +46,27 @@ async function beYoutubeState(): Promise<string | undefined> {
   return undefined
 }
 const dedupe = (a: Track[]) => a.filter((t, i) => a.findIndex((u) => u.id === t.id) === i)
-async function backendSearch(q: string, filter: 'all' | 'youtube' | 'audius' | 'previews'): Promise<SearchResult | null> {
+async function backendSearch(q: string, filter: 'all' | 'youtube' | 'audius' | 'previews' | 'jiosaavn'): Promise<SearchResult | null> {
   const region = store().settings.region
-  const prov = filter === 'youtube' ? 'youtube,ytmusic' : filter === 'audius' ? 'audius,jamendo' : filter === 'previews' ? 'itunes' : ''
-  const j = await be<{ byProvider: Record<string, BeTrack[]>; notes: { provider: string; ok: boolean; error?: string }[] }>(`/v1/search?q=${encodeURIComponent(q)}&region=${region}&limit=20${prov ? '&providers=' + prov : ''}`)
+  const prov = filter === 'youtube' ? ['youtube', 'ytmusic'] : filter === 'audius' ? ['audius', 'jamendo'] : filter === 'previews' ? ['itunes'] : filter === 'jiosaavn' ? ['jiosaavn'] : ['jiosaavn', 'ytmusic', 'youtube', 'audius', 'jamendo', 'itunes']
+  const get = (list: string[]) => be<{ byProvider: Record<string, BeTrack[]>; notes: { provider: string; ok: boolean; error?: string }[] }>(`/v1/search?q=${encodeURIComponent(q)}&region=${region}&limit=20&providers=${list.join(',')}`)
+  const j = prov.length ? await get(prov) : ({ byProvider: {}, notes: [] } as any)
   if (!j) return null
   const g = (...ids: string[]) => ids.flatMap((i) => j.byProvider[i] ?? []).map(fromBe)
-  const yq = j.notes.find((n) => (n.provider === 'youtube' || n.provider === 'ytmusic') && !n.ok && !j.notes.some((m) => (m.provider === 'youtube' || m.provider === 'ytmusic') && m.ok))
+  const yq = j.notes.find((n: any) => (n.provider === 'youtube' || n.provider === 'ytmusic') && !n.ok && !j.notes.some((m: any) => (m.provider === 'youtube' || m.provider === 'ytmusic') && m.ok))
   if (yq?.error === 'quota') setQuota({ exhausted: true })
-  const ytError = yq ? (yq.error === 'quota' ? 'quota' : 'unavailable') : filter !== 'audius' && filter !== 'previews' ? await beYoutubeState() : undefined
-  return { youtube: dedupe(g('ytmusic', 'youtube')), audius: g('audius', 'jamendo'), previews: g('itunes'), ytError }
+  const ytError = yq ? (yq.error === 'quota' ? 'quota' : 'unavailable') : filter !== 'audius' && filter !== 'previews' && filter !== 'jiosaavn' ? await beYoutubeState() : undefined
+  return { youtube: dedupe(g('ytmusic', 'youtube')), audius: g('audius', 'jamendo'), previews: g('itunes'), jiosaavn: g('jiosaavn'), ytError }
 }
-export async function searchAll(q: string, filter: 'all' | 'youtube' | 'audius' | 'previews' = 'all'): Promise<SearchResult> {
+export async function searchAll(q: string, filter: 'all' | 'youtube' | 'audius' | 'previews' | 'jiosaavn' = 'all'): Promise<SearchResult> {
   if (beEnabled) { const r = await backendSearch(q, filter); if (r) return r }
   const region = store().settings.region
-  if (filter === 'previews') return { youtube: [], audius: [], previews: [] }
+  if (filter === 'previews' || filter === 'jiosaavn') return { youtube: [], audius: [], previews: [], jiosaavn: [] }
   const [y, a] = await Promise.all([
     filter === 'audius' ? { items: [] as YtItem[], error: undefined } : ytApi(`/api/play?op=search&q=${encodeURIComponent(q)}&region=${region}`, 'yt:s:' + region + ':' + q.toLowerCase()),
     filter === 'youtube' ? [] : audiusSearch(q),
   ])
-  return { youtube: y.items.map(yt), audius: a as Track[], previews: [], ytError: (y as any).error }
+  return { youtube: y.items.map(yt), audius: a as Track[], previews: [], jiosaavn: [], ytError: (y as any).error }
 }
 async function audiusSearch(q: string): Promise<Track[]> {
   const key = 'au:s:' + q.toLowerCase(); const hit = fromCache<any[]>(key)
@@ -83,12 +84,12 @@ export async function loadHome(force = false) {
   const home = beEnabled ? await be<{ shelves: { id: string; items: BeTrack[] }[] }>(`/v1/home?region=${region}`) : null
   const [trend, au] = home ? [{ items: [] as YtItem[], error: await beYoutubeState() }, [] as any[]] : await Promise.all([ytApi(`/api/play?op=trending&region=${region}`, 'yt:t:' + region), once('au:trend', async () => { const k = 'au:trend'; const hit = fromCache<any[]>(k); if (hit) return hit; try { const j = await (await fetch(`${AU}/tracks/trending?app_name=${APP}`)).json(); const d = (j.data ?? []).filter((t: any) => t.is_streamable !== false).slice(0, 14); putCache(k, d); return d } catch { return fromCache<any[]>(k, true) ?? [] } })])
   const shelf = (id: string) => (home?.shelves.find((x) => x.id === id)?.items ?? []).map(fromBe)
-  const yts = home ? dedupe([...shelf('trending-ytmusic'), ...shelf('trending-youtube')]) : trend.items.map(yt), aus = home ? [...shelf('trending-audius'), ...shelf('trending-jamendo')] : au.map(auTrack)
-  const lead = yts.length ? yts : aus.length > 12 ? aus.slice(0, 16) : []   // without YouTube the Home shelves are filled from Audius instead of staying empty
+  const yts = home ? dedupe([...shelf('trending-ytmusic'), ...shelf('trending-youtube')]) : trend.items.map(yt), jio = home ? shelf('trending-jiosaavn') : [], aus = home ? [...shelf('trending-audius'), ...shelf('trending-jamendo')] : au.map(auTrack)
+  const lead = region === 'IN' && jio.length ? [...jio, ...yts].slice(0, 20) : yts.length ? yts : jio.length ? jio : aus.length > 12 ? aus.slice(0, 16) : []
   if (lead.length) { fillSection('picks', lead.slice(0, 8), { labels: ['Trending', 'New', '', ''] }); fillSection('albums', lead.slice(4)); fillSection('madeForYou', lead.slice(2, 12).reverse(), { kind: 'playlist' }); fillSection('daily', [...lead].sort(() => 0.5 - Math.random()), { kind: 'mix' }) }
   if (aus.length) fillSection('discovery', aus, { kind: 'station' })
   fallback = { recent: yts.slice(6, 18), fav: (aus.length ? aus : yts.slice(10, 22)) }
-  fillArtists([...yts, ...aus]); refreshPersonal()
+  fillArtists([...jio, ...yts, ...aus]); refreshPersonal()
   return { ytError: trend.error }
 }
 /** Sections made from this device's own data: recently played and favourites. */
