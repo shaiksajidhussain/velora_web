@@ -1,0 +1,32 @@
+html, body, #root { height: 100%; }
+body { overflow: hidden; background: #000; overscroll-behavior: none; -webkit-tap-highlight-color: transparent; }
+.play-root { position: fixed; inset: 0; margin: 0 auto; max-width: 520px; overflow: hidden; color: var(--text); background: var(--canvas); font-size: 15px; line-height: 1.3; isolation: isolate; }
+.play-root.ios { font-family: var(--ios-font); } .play-root.android { font-family: var(--android-font); }
+.play-root .canvas { position: absolute; inset: 0; }
+.play-root .stage { position: absolute; left: 0; right: 0; bottom: 0; overflow: hidden; }
+.play-root .content { padding-top: 0; }
+.play-root .bottom { padding-bottom: calc(env(safe-area-inset-bottom) + 6px); }
+.play-root .sheet { position: absolute; inset: 0; }
+.play-note { position: absolute; left: 0; right: 0; bottom: 0; padding: 3px 10px; font-size: 10.5px; color: #fff9; background: #000c; pointer-events: none; }
+.play-toast { position: absolute; left: 50%; bottom: calc(150px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 80; max-width: 86%; padding: 9px 14px; border-radius: 99px; background: #000d; color: #fff; font-size: 13px; animation: fade .2s ease; }
+.play-overlay { position: absolute; inset: 0; z-index: 60; overflow: auto; background: var(--site-bg); color: var(--site-text); padding-top: env(safe-area-inset-top); -webkit-overflow-scrolling: touch; }
+.play-overlay .close { position: sticky; top: 0; z-index: 5; display: flex; justify-content: flex-end; padding: 8px 12px; background: var(--site-bg); }
+.play-overlay .wrap { padding-left: 14px; padding-right: 14px; }
+.play-menu { position: absolute; inset: 0; z-index: 70; background: rgba(0,0,0,.5); display: flex; align-items: flex-end; }
+.play-menu > div { width: 100%; background: var(--elevated); color: var(--text); border-radius: 22px 22px 0 0; padding: 14px 8px calc(14px + env(safe-area-inset-bottom)); max-height: 80%; overflow: auto; animation: rise .25s ease; }
+.play-menu button.act { display: flex; width: 100%; gap: 12px; align-items: center; padding: 13px 16px; text-align: left; font-size: 16px; color: var(--text); background: none; border: 0; }
+.play-input { width: 100%; box-sizing: border-box; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--hairline); background: var(--card); color: var(--text); font-size: 16px; }
+.play-pill { padding: 7px 12px; border-radius: 99px; font-size: 13px; font-weight: 600; border: 0; background: var(--card); color: var(--text); }
+.play-pill.on { background: var(--accent); color: #111; }
+.play-sw { display: flex; gap: 10px; align-items: center; padding: 12px 14px; }
+@media (min-width: 700px) { .play-root { border-left: 1px solid #ffffff18; border-right: 1px solid #ffffff18; } }
+.play-root.screen, .play-root.screen.android { border-radius: 0; }
+.play-root .status, .play-root .statusbar-wrap, .play-root .island, .play-root .punch, .play-root .home-indicator, .play-root .gesture { display: none !important; }
+
+#velora-yt-wrap { position: absolute; left: 0; top: -4000px; width: 200px; height: 200px; z-index: 30; background: #000; overflow: hidden; box-shadow: 0 10px 30px #0008; }
+#velora-yt, #velora-yt iframe { width: 100%; height: 100%; border: 0; display: block; }
+.play-yt-strip { position: absolute; z-index: 31; height: 30px; align-items: center; gap: 8px; padding: 0 10px; box-sizing: border-box; font-size: 12px; font-weight: 600; color: var(--text); background: var(--elevated); border-radius: 12px 12px 0 0; }
+.play-yt-strip span { flex: 1; min-width: 0; } .play-yt-strip button { color: var(--accent); font-size: 12px; font-weight: 700; }
+.play-notice { position: absolute; left: 14px; right: 14px; bottom: calc(176px + env(safe-area-inset-bottom)); z-index: 40; padding: 12px 14px; border-radius: 16px; background: var(--elevated); color: var(--text); border: 1px solid var(--hairline); font-size: 13.5px; line-height: 1.35; box-shadow: 0 10px 30px #0006; }
+/* overflow:hidden boxes can still be scrolled by focus/scrollIntoView, which slid the whole shell up; clip cannot be scrolled. */
+.play-root, .play-root.screen, .play-root .stage { overflow: clip !important; }

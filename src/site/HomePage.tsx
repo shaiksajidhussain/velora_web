@@ -52,7 +52,8 @@ export function HomePage() {
             <div className="chips">{QUICK_PLAYERS.map((p) => <button key={p} className="chip" aria-pressed={a.player === p} onClick={() => { setAppearance({ player: p }); goHero('home', true) }}>{PLAYER_STYLES.find((x) => x.id === p)!.title}</button>)}</div>
           </div>
           <div style={{ display: 'flex', gap: 10, marginTop: 30, flexWrap: 'wrap' }}>
-            <a className="btn primary" href="#/playground">Open the Playground</a>
+            <a className="btn primary" href="/play/">Launch VELORA</a>
+            <a className="btn" href="#/playground">Open the Playground</a>
             <button className="btn" onClick={() => goHero('home', true)}>Open Now Playing</button>
             <button className="btn" onClick={() => setAppearance({ platform: a.platform === 'ios' ? 'android' : 'ios' })}>Show on {a.platform === 'ios' ? 'Android' : 'iOS'}</button>
           </div>

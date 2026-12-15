@@ -2,6 +2,9 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
+  "redirects": [
+    { "source": "/play", "destination": "/play/", "permanent": false }
+  ],
   "rewrites": [
     {
       "source": "/source.json",

@@ -96,7 +96,7 @@ function CurrentLyric({ style }: { style?: CSSProperties }) {
   return <WithPosition>{(pos, tr) => {
     const lines = lyricsFor(tr)
     const cur = [...lines].reverse().find((l) => l.time <= pos) ?? lines[0]
-    return <div style={{ textAlign: 'center', fontSize: 17, fontWeight: 600, ...style }}>{cur.text}</div>
+    return <div style={{ textAlign: 'center', fontSize: 17, fontWeight: 600, ...style }}>{cur?.text ?? ""}</div>
   }}</WithPosition>
 }
 
@@ -231,6 +231,7 @@ function LyricsView({ tr, big, ink = '#fff' }: { tr: Track; big?: boolean; ink?:
 function LyricLines({ tr, pos, big, ink }: { tr: Track; pos: number; big?: boolean; ink: string }) {
   const { still } = usePhone()
   const lines = lyricsFor(tr)
+  if (!lines.length) return <div style={{ padding: '60px 30px', textAlign: 'center', color: ink, opacity: 0.6, fontSize: 15 }}>No time-synced lyrics for this song.</div>
   let cur = 0
   lines.forEach((l, i) => { if (l.time <= pos) cur = i })
   const refs = useRef<(HTMLButtonElement | null)[]>([])

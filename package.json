@@ -5,7 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && tsc -p tsconfig.server.json && vite build",
+    "dev:play": "vite --config vite.play.config.ts",
+    "build": "tsc -b && tsc -p tsconfig.server.json && vite build && vite build --config vite.play.config.ts",
     "preview": "vite preview",
     "test": "vitest run",
     "shots": "node scripts/shots.mjs",

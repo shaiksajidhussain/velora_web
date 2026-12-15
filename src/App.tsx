@@ -40,6 +40,7 @@ export function App() {
         <nav className="nav-links" aria-label="Site">
           {link('#/', 'Overview', '')}{link('#/playground', 'Playground', 'playground')}{link('#/studio', 'Theme Studio', 'studio')}{link('#/packs', 'Packs', 'packs')}{link('#/compare', 'Compare', 'compare')}{link('#/install', 'Install', r === 'sideload' ? 'sideload' : 'install')}{link('#/faq', 'FAQ', 'faq')}{link('#/download', 'Download', 'download')}
         </nav>
+        <a className="btn small primary" href="/play/" style={{ marginLeft: 'auto' }}>Launch VELORA</a>
       </div>
     </header>
     <main id="main">
