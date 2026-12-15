@@ -5,7 +5,10 @@ import './play.css'
 import { Shell } from './Shell'
 import { enableMouseDragScroll } from './dragscroll'
 import { tabOptions } from '../phone/parts'
-import { appearanceStore, saveLocally } from '../engine/appearance'
+import { appearanceStore, saveLocally, setAppearance } from '../engine/appearance'
+
+// Monthly Pulse is the phone Home by default. Anyone still on the old default (Signature) moves over once; a layout they picked themselves stays.
+try { if (!localStorage.getItem('velora.play.homeDefault')) { localStorage.setItem('velora.play.homeDefault', '1'); if (appearanceStore.get().home === 'signature') setAppearance({ home: 'monthlyPulse' }) } } catch { /* storage blocked */ }
 
 // Every appearance change is kept on this device (the website saves only when asked; an app should just remember).
 let saveT = 0
