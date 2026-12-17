@@ -8,7 +8,7 @@ import { tabOptions } from '../phone/parts'
 import { appearanceStore, saveLocally, setAppearance } from '../engine/appearance'
 
 // Monthly Pulse is the phone Home by default. Anyone still on the old default (Signature) moves over once; a layout they picked themselves stays.
-try { if (!localStorage.getItem('velora.play.homeDefault')) { localStorage.setItem('velora.play.homeDefault', '1'); if (appearanceStore.get().home === 'signature') setAppearance({ home: 'monthlyPulse' }) } } catch { /* storage blocked */ }
+try { if (!localStorage.getItem('velora.play.homeDefault2')) { localStorage.setItem('velora.play.homeDefault2', '1'); const a = appearanceStore.get(); const patch: Parameters<typeof setAppearance>[0] = {}; if (a.home === 'signature') patch.home = 'monthlyPulse'; if (a.background === 'themeCanvas') patch.background = 'crimsonGlow'; if (Object.keys(patch).length) setAppearance(patch) } } catch { /* storage blocked */ }
 
 // Every appearance change is kept on this device (the website saves only when asked; an app should just remember).
 let saveT = 0
